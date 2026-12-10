@@ -10,6 +10,33 @@
  * antique ornament.
  */
 import { ensureAuth } from './engine/auth.ts';
+
+/**
+ * THE ONLY PINS. Fixed by the host and not changeable from the app.
+ * Server-only file: never part of the production website bundle.
+ */
+export const FIXED_PINS: Record<string, string> = {
+  daksh: '2701', // host
+  yashmin: '9352',
+  geri: '2052',
+  jackie: '3058',
+  raj: '3450',
+  julie: '1249',
+  karen: '4198',
+  xinhao: '0341',
+  jeremy: '5843',
+  sujo: '8988',
+  serena: '3759',
+  sagana: '1105',
+  vikas: '1804',
+};
+
+/** Force the fixed PINs onto a case document (called on every load). */
+export function applyFixedPins(doc: CaseState): CaseState {
+  if (!doc.auth) doc.auth = { pins: {}, versions: {}, fails: {} };
+  doc.auth.pins = { ...FIXED_PINS };
+  return doc;
+}
 import type { CaseState, EnvelopeKind, EvidenceItem, PartyState, Stage, SuspectProfile } from './engine/types.ts';
 
 const PLAYERS: [string, string][] = [
@@ -311,7 +338,7 @@ export function upgradeDoc(doc: CaseState): CaseState {
 const base = { status: 'locked' as const, startedAt: null, endsAt: null, pausedRemainingMs: null, resultsPublished: false };
 
 export function createSeedState(): CaseState {
-  return ensureAuth({
+  return applyFixedPins(ensureAuth({
     schema: 1,
     players: PLAYERS.map(([id, name], i) => ({ id, name, detectiveId: `DET-1225-${String(i + 1).padStart(2, '0')}` })),
     suspects: PLAYERS.map(([id]) => ({ playerId: id, ...SUSPECTS[id], status: 'Under review', photoAssetId: null })),
@@ -584,5 +611,5 @@ export function createSeedState(): CaseState {
     party: seedParty(),
     auth: { pins: {}, versions: {}, fails: {} }, // random guest PINs; host starts at DEFAULT_ADMIN_PIN — change it
     audit: [],
-  });
+  }));
 }

@@ -10,7 +10,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.46.1';
 import { ADMIN_ID, adminView, applyAction, attemptLogin, canAccessAsset, displayView, EngineError, ensureAuth, playerView, sessionValid, type Actor, type CaseState } from '../_shared/engine/index.ts';
-import { createSeedState, upgradeDoc } from '../_shared/seed.ts';
+import { applyFixedPins, createSeedState, upgradeDoc } from '../_shared/seed.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -33,6 +33,7 @@ async function load(): Promise<{ doc: CaseState; version: number }> {
     const doc = data.doc as CaseState;
     if (!doc.ar) doc.ar = createSeedState().ar; // upgrade a v1 document in place (saved on next write)
     ensureAuth(doc);
+    applyFixedPins(doc); // the PINs are fixed — always the host's list
     upgradeDoc(doc); // v3: add the Grinch party system if missing (saved on next write)
     return { doc, version: Number(data.version) };
   }

@@ -250,37 +250,34 @@ describe('AR markers', () => {
   });
 });
 
-import { attemptLogin, DEFAULT_ADMIN_PIN, sessionValid } from '../supabase/functions/_shared/engine/index.ts';
+import { attemptLogin } from '../supabase/functions/_shared/engine/index.ts';
+import { applyFixedPins, FIXED_PINS } from '../supabase/functions/_shared/seed.ts';
 
-describe('PIN login', () => {
-  it('everyone starts on the one shared 4-digit PIN', () => {
+describe('PIN login (fixed PINs)', () => {
+  it('everyone has exactly the host’s fixed PIN', () => {
     const s = createSeedState();
-    for (const p of s.players) expect(s.auth.pins[p.id]).toMatch(/^\d{4}$/);
-    expect(s.auth.pins.daksh).toBe(DEFAULT_ADMIN_PIN);
+    expect(s.auth.pins).toEqual(FIXED_PINS);
+    expect(s.auth.pins.daksh).toBe('2701');
+    expect(s.auth.pins.xinhao).toBe('0341');
   });
   it('right PIN logs in, wrong PIN does not, 5 wrong locks the name', () => {
     let s = createSeedState();
-    expect(attemptLogin(s, 'raj', s.auth.pins.raj, 0)).toMatchObject({ ok: true, role: 'player', id: 'raj' });
-    const wrong = s.auth.pins.raj === '0000' ? '1111' : '0000';
-    for (let i = 0; i < 5; i++) s = attemptLogin(s, 'raj', wrong, 1000).state;
-    expect(attemptLogin(s, 'raj', s.auth.pins.raj, 2000)).toMatchObject({ ok: false });
-    expect(attemptLogin(s, 'raj', s.auth.pins.raj, 70_000)).toMatchObject({ ok: true });
+    expect(attemptLogin(s, 'raj', '3450', 0)).toMatchObject({ ok: true, role: 'player', id: 'raj' });
+    expect(attemptLogin(s, 'daksh', '2701', 0)).toMatchObject({ ok: true, role: 'admin' });
+    for (let i = 0; i < 5; i++) s = attemptLogin(s, 'raj', '0000', 1000).state;
+    expect(attemptLogin(s, 'raj', '3450', 2000)).toMatchObject({ ok: false });
+    expect(attemptLogin(s, 'raj', '3450', 70_000)).toMatchObject({ ok: true });
   });
-  it('PINs never reach players or the TV; only the host sees them', () => {
+  it('PINs cannot be changed by anyone, and are re-applied over any edited data', () => {
     const s = createSeedState();
-    const pinsJson = JSON.stringify(s.auth.pins);
+    for (const type of ['auth.setPin', 'auth.setAll', 'auth.randomizePlayers']) expect(() => run(s, ADMIN, type, { id: 'raj', pin: '1111' })).toThrow('Unknown action');
+    const tampered = createSeedState();
+    tampered.auth.pins.raj = '1111';
+    expect(applyFixedPins(tampered).auth.pins.raj).toBe('3450');
+  });
+  it('PINs never reach players or the TV', () => {
+    const s = createSeedState();
     expect(JSON.stringify(playerView(s, 'raj', 0))).not.toContain('"pins"');
     expect(JSON.stringify(displayView(s, 0))).not.toContain('"pins"');
-    expect(pinsJson).toContain(s.auth.pins.raj);
-  });
-  it('only the host can change PINs, and a change signs that person out', () => {
-    let s = createSeedState();
-    expect(() => run(s, P('raj'), 'auth.setPin', { id: 'raj', pin: '1234' })).toThrow();
-    expect(() => run(s, ADMIN, 'auth.setPin', { id: 'raj', pin: '12a4' })).toThrow('4 digits');
-    expect(sessionValid(s, 'raj', 0)).toBe(true);
-    s = act(s, ADMIN, 'auth.setPin', { id: 'raj', pin: '4321' });
-    expect(sessionValid(s, 'raj', 0)).toBe(false);
-    expect(attemptLogin(s, 'raj', '4321', 0)).toMatchObject({ ok: true, version: 1 });
-    expect(s.audit[0].detail).not.toContain('4321');
   });
 });

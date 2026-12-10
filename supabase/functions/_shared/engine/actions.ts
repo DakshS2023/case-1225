@@ -10,7 +10,7 @@
  *   - the display role cannot mutate anything
  * Validation failures throw EngineError, which the transport turns into a 4xx.
  */
-import { ensureAuth, randomPin } from './auth.ts';
+import { ensureAuth } from './auth.ts';
 import { cardValue, faceDownOutcome, faceDownTotal } from './facedown.ts';
 import { GAME_INFO } from './gameinfo.ts';
 import type {
@@ -28,7 +28,7 @@ import type {
   ScoreKind,
   Tone,
 } from './types.ts';
-import { ADMIN_ID, CARD_RANKS, CLASSIFICATIONS, GAME_KEYS } from './types.ts';
+import { CARD_RANKS, CLASSIFICATIONS, GAME_KEYS } from './types.ts';
 import { answerMatches, clone, compact, fail, normalize, num, phraseMatches, shuffle, str, uid } from './util.ts';
 
 export interface ActionOutcome {
@@ -1184,41 +1184,7 @@ H['ar.reset'] = (c) => {
 };
 
 // ===== PINs (admin only) =====
-H['auth.setPin'] = (c) => {
-  requireAdmin(c);
-  ensureAuth(c.s);
-  const id = str(c.p, 'id').toLowerCase();
-  if (id !== ADMIN_ID && !c.s.players.some((p) => p.id === id)) fail('Unknown person.');
-  const pin = str(c.p, 'pin', 4);
-  if (!/^\d{4}$/.test(pin)) fail('A PIN must be exactly 4 digits.');
-  c.s.auth.pins[id] = pin;
-  c.s.auth.versions[id] = (c.s.auth.versions[id] ?? 0) + 1; // signs out that person's old sessions
-  delete c.s.auth.fails[id];
-  audit(c, 'PIN changed', id === ADMIN_ID ? 'Host' : nameOf(c.s, id)); // never log the PIN itself
-};
-H['auth.randomizePlayers'] = (c) => {
-  requireAdmin(c);
-  ensureAuth(c.s);
-  for (const p of c.s.players) {
-    c.s.auth.pins[p.id] = randomPin();
-    c.s.auth.versions[p.id] = (c.s.auth.versions[p.id] ?? 0) + 1;
-  }
-  c.s.auth.fails = {};
-  audit(c, 'All guest PINs regenerated');
-};
-H['auth.setAll'] = (c) => {
-  requireAdmin(c);
-  ensureAuth(c.s);
-  const pin = str(c.p, 'pin', 4);
-  if (!/^\d{4}$/.test(pin)) fail('A PIN must be exactly 4 digits.');
-  const ids = [...c.s.players.map((p) => p.id), ...(c.p.includeHost ? [ADMIN_ID] : [])];
-  for (const id of ids) {
-    c.s.auth.pins[id] = pin;
-    c.s.auth.versions[id] = (c.s.auth.versions[id] ?? 0) + 1;
-  }
-  c.s.auth.fails = {};
-  audit(c, 'Shared PIN set', c.p.includeHost ? 'everyone incl. host' : 'all guests'); // never log the PIN itself
-};
+// PINs are fixed by the host (seed.ts → FIXED_PINS). There is deliberately no action to change them.
 H['auth.unlock'] = (c) => {
   requireAdmin(c);
   ensureAuth(c.s);

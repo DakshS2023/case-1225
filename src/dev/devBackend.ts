@@ -8,10 +8,10 @@
  * NOT SECURE: in this mode the full case document — including the solution — lives in
  * the browser. It is compiled out of production builds when VITE_SUPABASE_* are set.
  *
- * Same PIN rules as production: everyone starts on PIN 1225 (change in Host → Settings).
+ * Same fixed PINs as production (see FIXED_PINS in seed.ts).
  */
 import { adminView, applyAction, attemptLogin, canAccessAsset, displayView, ensureAuth, playerView, sessionValid, uid, type Actor, type CaseState } from '@engine/index.ts';
-import { createSeedState, upgradeDoc } from '../../supabase/functions/_shared/seed';
+import { applyFixedPins, createSeedState, upgradeDoc } from '../../supabase/functions/_shared/seed';
 import type { Backend, Session } from '../lib/backend';
 
 const KEY = 'case1225.dev.state';
@@ -25,6 +25,7 @@ function read(): CaseState {
       const doc = JSON.parse(raw) as CaseState;
       if (!doc.ar) doc.ar = createSeedState().ar; // upgrade v1 rehearsal data
       if (!doc.auth || !doc.party) write(upgradeDoc(ensureAuth(doc)));
+      applyFixedPins(doc);
       return doc;
     }
   } catch {
