@@ -5,6 +5,23 @@ import { AsyncButton, Button, Card, PageHeader } from '../../components/ui';
 import { useAV } from './ctx';
 
 /** Host-only: every guest's 4-digit PIN, editable. Changing a PIN signs that person out. */
+function SharedPin() {
+  const { act } = useAV();
+  const [pin, setPin] = useState('');
+  const [host, setHost] = useState(false);
+  return (
+    <Card className="flex flex-wrap items-center gap-3 p-4">
+      <div className="flex-1">
+        <div className="font-medium">Give everyone the same PIN</div>
+        <div className="text-xs text-steel">Everyone starts on 1225. Set a new shared PIN here, then change individual PINs below if you like.</div>
+      </div>
+      <input inputMode="numeric" maxLength={4} className="input !w-24 !py-2 text-center font-mono tracking-[0.3em]" placeholder="0000" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} aria-label="Shared PIN" />
+      <label className="flex items-center gap-1.5 text-sm text-steel"><input type="checkbox" checked={host} onChange={(e) => setHost(e.target.checked)} /> include me</label>
+      <AsyncButton disabled={pin.length !== 4} onRun={async () => { if (!confirm(`Set ${host ? 'everyone (including you)' : 'every guest'} to ${pin}? Everyone affected is signed out.`)) return; await act('auth.setAll', { pin, includeHost: host }, { success: 'Shared PIN set' }); setPin(''); }}>Apply</AsyncButton>
+    </Card>
+  );
+}
+
 export default function PinsAdmin() {
   const { view, act } = useAV();
   const s = view.state;
@@ -27,7 +44,8 @@ export default function PinsAdmin() {
           </div>
         }
       />
-      {pins[ADMIN_ID] === '2512' && <Card className="border-crit/50 p-3.5 text-sm">Your host PIN is still the default (2512). Change it below before guests arrive.</Card>}
+      <SharedPin />
+      {pins[ADMIN_ID] === '1225' && <Card className="border-amber/50 p-3.5 text-sm">Your host PIN is still the shared starting PIN. Give yourself your own before guests arrive, so nobody else can open the host panel.</Card>}
       {locked.length > 0 && (
         <Card className="flex items-center gap-3 p-3.5 text-sm">
           <span className="flex-1">Locked out for a minute after wrong PINs: {locked.map(([id]) => people.find((p) => p.id === id)?.name ?? id).join(', ')}</span>

@@ -180,15 +180,15 @@ const FRAGMENT_EVIDENCE: EvidenceItem[] = FRAGMENTS.map(([pid, title, body], i) 
 const STAGES: Stage[] = (
   [
     ['Christmas Reception', 'social', null, '19:00', 30, 'WELCOME TO WINTERGATE HALL', 'Find your name on the place cards. Log in with your PIN.', 'Have a drink, say hello and log in. Check Home to see your team.'],
-    ['The Briefing', 'briefing', null, '19:30', 10, 'THERE IS A MOLE AMONG US', 'One of the twelve guests is secretly working against everyone.', 'Listen to the briefing. Watch everyone closely tonight.'],
+    ['The Briefing', 'briefing', null, '19:30', 10, 'THERE IS A GRINCH AMONG US', 'One of the twelve guests is secretly working against everyone.', 'Listen to the briefing. Watch everyone closely tonight.'],
     ['Operation: Christmas Chaos', 'game', 'chaos', '19:40', 35, 'OPERATION: CHRISTMAS CHAOS', 'Three teams. Three challenges.', 'Play Christmas Chaos with your team.'],
     ['Christmas Banquet', 'break', null, '20:15', 45, 'THE CHRISTMAS BANQUET', 'Enjoy dinner. Keep your eyes open.', 'Eat, drink — and notice who is acting strangely.'],
-    ['Face Down', 'game', 'facedown', '21:00', 20, 'FACE DOWN', 'Everyone to the card table. Keep the total at 50 or below.', 'Play Face Down together. Over 50 and the Mole wins.'],
+    ['Face Down', 'game', 'facedown', '21:00', 20, 'FACE DOWN', 'Everyone to the card table. Keep the total at 50 or below.', 'Play Face Down together. Over 50 and the Grinch wins.'],
     ['The Christmas Heist', 'game', 'heist', '21:20', 30, 'THE CHRISTMAS HEIST', 'Each team has a locked box. Break in first.', 'Crack the four stages of the Heist with your team.'],
     ['Christmas Intermission', 'break', null, '21:50', 25, 'CHRISTMAS INTERMISSION', 'Dessert is served.', 'Relax. Compare notes. Who would you trust?'],
     ['The Christmas Auction', 'game', 'auction', '22:15', 25, 'THE CHRISTMAS AUCTION', 'Sealed envelopes. Secret bids.', 'Bid your credits on mystery envelopes. Credits never affect team points.'],
     ['The Final Mission', 'game', 'final', '22:40', 20, 'THE FINAL MISSION', 'All twelve of you. Fifteen minutes.', 'Work together to complete the Final Mission.'],
-    ['The Final Vote', 'finale', null, '23:00', 15, 'WHO IS THE MOLE?', 'Cast your secret vote.', 'Vote for the person you believe is the Mole.'],
+    ['The Final Vote', 'finale', null, '23:00', 15, 'WHO IS THE GRINCH?', 'Cast your secret vote.', 'Vote for the person you believe is the Grinch.'],
     ['The Grand Reveal', 'finale', null, '23:15', 25, 'THE GRAND REVEAL', 'The truth is about to come out.', 'Watch the big screen.'],
   ] as const
 ).map(([title, kind, party, plannedStart, durationMin, tvHeadline, tvSub, mission], i) => ({
@@ -231,7 +231,7 @@ export function seedParty(): PartyState {
           { id: 'memory', name: 'Christmas Memory', instructions: 'Study the tray. When it is covered, work out what has changed. ' + TODO, timerSec: 240, status: 'ready', endsAt: null, pausedRemainingMs: null, results: {} },
         ],
       },
-      facedown: { ...pb, placings: {}, timerSec: 0, instructions: 'Everyone plays together with a real deck. Cards are drawn and placed face down, then turned over one by one.\nEven cards ADD their value. Odd cards SUBTRACT their value. J, Q and K count as zero.\nOver 50 at the end: the Mole wins. 50 or below: the investigators win.', aceMode: 'unset', aceCustom: 1, startingTotal: 0, threshold: 50, cards: [], doubleNext: false, outcome: null },
+      facedown: { ...pb, placings: {}, timerSec: 0, instructions: 'Everyone plays together with a real deck. Cards are drawn and placed face down, then turned over one by one.\nEven cards ADD their value. Odd cards SUBTRACT their value. J, Q and K count as zero.\nOver 50 at the end: the Grinch wins. 50 or below: the investigators win.', aceMode: 'unset', aceCustom: 1, startingTotal: 0, threshold: 50, cards: [], doubleNext: false, outcome: null },
       heist: {
         ...pb,
         placings: { ...placings },
@@ -280,7 +280,7 @@ export function seedParty(): PartyState {
         chaos: { text: 'Talk your team into an inefficient strategy — or make sure they forget one object.', status: 'hidden' },
         facedown: { text: 'Persuade the group to take unnecessary risks, so the total ends up over 50.', status: 'hidden' },
         heist: { text: 'Lead your team towards a wrong answer for at least one stage.', status: 'hidden' },
-        auction: { text: 'Win an envelope containing a genuine clue about the Mole — and keep it quiet.', status: 'hidden' },
+        auction: { text: 'Win an envelope containing a genuine clue about the Grinch — and keep it quiet.', status: 'hidden' },
         final: { text: 'Delay the group long enough that the Final Mission fails.', status: 'hidden' },
       },
       powers: {
@@ -295,7 +295,7 @@ export function seedParty(): PartyState {
   };
 }
 
-/** Upgrade older saved data (v1/v2) to the v3 Mole party format, keeping players, PINs and messages. */
+/** Upgrade older saved data (v1/v2) to the v3 Grinch party format, keeping players, PINs and messages. */
 export function upgradeDoc(doc: CaseState): CaseState {
   if (doc.party) return doc;
   const seed = createSeedState();
@@ -325,9 +325,9 @@ export function createSeedState(): CaseState {
         'Julie brought the snowflake mug set (one mug missing). Julie wore a jingle-bell bracelet, and the witness heard bells at the tray while Raj played on. Julie\'s conservatory photos stop exactly during the blackout, and the conservatory is the only room with direct access to the bar. The noctiline vial was hidden in the conservatory planter. Namrata\'s notebook names the motive: the forged Star.',
       keyEvidenceIds: ['ev-004', 'ev-008', 'ev-012', 'ev-013', 'ev-014', 'ev-016'],
       briefing:
-        'Christmas Eve at Wintergate Hall. Namrata has been found in the library — and one of the twelve guests is the Mole, quietly working against everyone all evening. Compete for your team in five games, watch closely, and vote for the Mole at the end. If at least 7 of you name the Mole correctly, the investigators win.',
+        'Christmas Eve at Wintergate Hall. Namrata has been found in the library — and one of the twelve guests is the Grinch, quietly working against everyone all evening. Compete for your team in five games, watch closely, and vote for the Grinch at the end. If at least 7 of you name the Grinch correctly, the investigators win.',
       murdererBrief:
-        'You are the Mole. Nobody else knows. Play every game normally — no acting needed. In each game you get one secret mission and one special power; the host decides when powers can be used. Each successful mission earns you 20 secret Mole points. If fewer than 7 people guess it was you, you win.',
+        'You are the Grinch. Nobody else knows. Play every game normally — no acting needed. In each game you get one secret mission and one special power; the host decides when powers can be used. Each successful mission earns you 20 secret Grinch points. If fewer than 7 people guess it was you, you win.',
       revealed: false,
       revealedAt: null,
     },

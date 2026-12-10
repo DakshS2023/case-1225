@@ -23,7 +23,7 @@ export function setOnboarded(pid: string, v: boolean) {
 }
 
 const SLIDES: { icon: ReactNode; title: string; text: string }[] = [
-  { icon: <Ornament className="h-14 w-14" />, title: 'There is a Mole among us', text: 'One guest is secretly working against everyone tonight. Play five games, watch closely, and vote for the Mole at the end. If 7 or more of you get it right, the investigators win.' },
+  { icon: <Ornament className="h-14 w-14" />, title: 'There is a Grinch among us', text: 'One guest is secretly working against everyone tonight. Play five games, watch closely, and vote for the Grinch at the end. If 7 or more of you get it right, the investigators win.' },
   { icon: <Users className="h-10 w-10" />, title: 'You play in a team', text: 'For team games you’re in one of three teams of four. Teams may change between games — Home always shows your current team.' },
   { icon: <Gamepad2 className="h-10 w-10" />, title: 'The games are real', text: 'Cards, boxes, envelopes, towers. Your phone just shows the instructions, the timer and the results — so put it down and play.' },
   { icon: <Trophy className="h-10 w-10" />, title: 'Points vs credits', text: 'Team points decide the winning team. Credits are your own pocket money for the Christmas Auction. Spending credits never costs your team points.' },

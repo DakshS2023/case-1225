@@ -1206,6 +1206,19 @@ H['auth.randomizePlayers'] = (c) => {
   c.s.auth.fails = {};
   audit(c, 'All guest PINs regenerated');
 };
+H['auth.setAll'] = (c) => {
+  requireAdmin(c);
+  ensureAuth(c.s);
+  const pin = str(c.p, 'pin', 4);
+  if (!/^\d{4}$/.test(pin)) fail('A PIN must be exactly 4 digits.');
+  const ids = [...c.s.players.map((p) => p.id), ...(c.p.includeHost ? [ADMIN_ID] : [])];
+  for (const id of ids) {
+    c.s.auth.pins[id] = pin;
+    c.s.auth.versions[id] = (c.s.auth.versions[id] ?? 0) + 1;
+  }
+  c.s.auth.fails = {};
+  audit(c, 'Shared PIN set', c.p.includeHost ? 'everyone incl. host' : 'all guests'); // never log the PIN itself
+};
 H['auth.unlock'] = (c) => {
   requireAdmin(c);
   ensureAuth(c.s);

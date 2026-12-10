@@ -39,7 +39,7 @@ export default function Home() {
       {party.reveal && (
         <motion.button initial={{ scale: 0.97 }} animate={{ scale: 1 }} onClick={() => nav('/app/vote')} className="w-full rounded-2xl bg-gradient-to-br from-berry to-[#4d1019] p-5 text-left shadow-xl">
           <div className="label !text-amber">The Grand Reveal</div>
-          <div className="mt-1 font-display text-2xl font-semibold">The Mole has been unmasked.</div>
+          <div className="mt-1 font-display text-2xl font-semibold">The Grinch has been unmasked.</div>
           <div className="mt-1 flex items-center gap-1 text-sm text-cream/80">See the result <ArrowRight className="h-4 w-4" /></div>
         </motion.button>
       )}

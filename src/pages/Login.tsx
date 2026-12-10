@@ -3,8 +3,7 @@ import { ArrowLeft, Delete, Monitor, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Candle, Divider, Holly, Snow } from '../components/Decor';
-import { DevBanner, Logo } from '../components/ui';
-import { IS_DEV_MODE } from '../lib/backend';
+import { Logo } from '../components/ui';
 import { cx } from '../lib/format';
 import { useSession } from '../state/session';
 
@@ -44,8 +43,7 @@ export default function LoginPage() {
   return (
     <div className="night relative min-h-[100dvh] overflow-hidden">
       <Snow />
-      {IS_DEV_MODE && <DevBanner />}
-      <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pb-8 pt-12 safe-top">
+            <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pb-8 pt-12 safe-top">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <div className="flex items-end justify-between">
             <div>
@@ -106,7 +104,6 @@ export default function LoginPage() {
                 </button>
               </div>
               <p className="mt-4 text-center text-xs text-pine/60">Forgotten your PIN? Ask the host — they can look it up.</p>
-              {IS_DEV_MODE && <p className="mt-2 text-center text-[11px] text-berry">Rehearsal mode · host PIN 2512 · guest PINs are in Host → Settings</p>}
             </motion.div>
           )}
         </div>

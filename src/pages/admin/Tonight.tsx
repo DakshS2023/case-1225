@@ -13,7 +13,7 @@ const PRESETS: { headline: string; sub: string; tone: Tone }[] = [
   { headline: 'A new game is starting', sub: 'Open CASE 1225 on your phone.', tone: 'info' },
   { headline: 'Dinner is served', sub: 'The mystery will wait. Enjoy the banquet.', tone: 'festive' },
   { headline: 'Teams, assemble!', sub: 'Check Home on your phone to see your team.', tone: 'alert' },
-  { headline: 'Who is the Mole?', sub: 'Cast your secret vote on your phone.', tone: 'critical' },
+  { headline: 'Who is the Grinch?', sub: 'Cast your secret vote on your phone.', tone: 'critical' },
 ];
 
 /** The one page the host needs during the party. */
@@ -36,7 +36,7 @@ export default function Tonight() {
       {pendingSab > 0 && (
         <Card onClick={() => nav('/admin/mole')} className="flex items-center gap-3 border-crit/50 p-3.5">
           <Skull className="h-5 w-5 text-crit" />
-          <span className="text-sm">The Mole is asking to use {pendingSab} power{pendingSab > 1 ? 's' : ''} — tap to approve or decline.</span>
+          <span className="text-sm">The Grinch is asking to use {pendingSab} power{pendingSab > 1 ? 's' : ''} — tap to approve or decline.</span>
         </Card>
       )}
 

@@ -6,7 +6,9 @@ import type { CaseState } from './types.ts';
 import { ADMIN_ID } from './types.ts';
 import { clone } from './util.ts';
 
-export const DEFAULT_ADMIN_PIN = '2512';
+/** One shared starting PIN for everyone (host included). Change it in Host → Settings → PINs. */
+export const DEFAULT_PIN = '1225';
+export const DEFAULT_ADMIN_PIN = DEFAULT_PIN;
 const MAX_FAILS = 5;
 const LOCK_MS = 60_000;
 
@@ -20,7 +22,7 @@ export function randomPin(): string {
 export function ensureAuth(s: CaseState): CaseState {
   if (!s.auth) s.auth = { pins: {}, versions: {}, fails: {} };
   if (!s.auth.pins[ADMIN_ID]) s.auth.pins[ADMIN_ID] = DEFAULT_ADMIN_PIN;
-  for (const p of s.players) if (!s.auth.pins[p.id]) s.auth.pins[p.id] = randomPin();
+  for (const p of s.players) if (!s.auth.pins[p.id]) s.auth.pins[p.id] = DEFAULT_PIN;
   return s;
 }
 

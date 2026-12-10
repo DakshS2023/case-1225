@@ -7,7 +7,7 @@ import { cx } from '../../lib/format';
 import { useAV } from './ctx';
 import { GameControls, InstructionsEditor } from './kit';
 
-const KIND_LABEL: Record<string, string> = { mole_clue: 'Genuine Mole clue', incident: 'About the incident', red_herring: 'Red herring', advantage: 'Final Mission advantage', bonus: 'Bonus opportunity', joke: 'Useless / funny' };
+const KIND_LABEL: Record<string, string> = { mole_clue: 'Genuine Grinch clue', incident: 'About the incident', red_herring: 'Red herring', advantage: 'Final Mission advantage', bonus: 'Bonus opportunity', joke: 'Useless / funny' };
 
 export default function AuctionAdmin() {
   const { view, act, offset } = useAV();

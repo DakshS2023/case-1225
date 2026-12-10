@@ -171,7 +171,7 @@ function Facedown({ g }: { g: Games['facedown'] }) {
           <div className="rounded-xl border border-line p-2.5"><b>J Q K</b> count as zero</div>
           <div className="rounded-xl border border-line p-2.5 text-xs text-steel">{aceLabel(g.aceMode, g.aceCustom)}</div>
         </div>
-        <p className="mt-3 text-steel">Over <b className="text-paper">{g.threshold}</b> at the end: the Mole wins. {g.threshold} or below: the investigators win.</p>
+        <p className="mt-3 text-steel">Over <b className="text-paper">{g.threshold}</b> at the end: the Grinch wins. {g.threshold} or below: the investigators win.</p>
       </div>
       <div className="card p-5 text-center">
         <div className="label">Running total</div>
@@ -181,7 +181,7 @@ function Facedown({ g }: { g: Games['facedown'] }) {
           <div className="absolute inset-y-0 w-0.5 bg-amber" style={{ left: `${(100 / 1.5).toFixed(1)}%` }} />
         </div>
       </div>
-      {g.outcome && <div className={cx('rounded-2xl p-5 text-center font-display text-2xl font-semibold', g.outcome === 'mole' ? 'bg-berry text-cream' : 'bg-[#2f6b4a] text-cream')}>{g.outcome === 'mole' ? 'The Mole wins.' : 'The investigators win!'}</div>}
+      {g.outcome && <div className={cx('rounded-2xl p-5 text-center font-display text-2xl font-semibold', g.outcome === 'mole' ? 'bg-berry text-cream' : 'bg-[#2f6b4a] text-cream')}>{g.outcome === 'mole' ? 'The Grinch wins.' : 'The investigators win!'}</div>}
       <div className="flex flex-wrap gap-2">
         <AnimatePresence>
           {g.cards.map((c) => (

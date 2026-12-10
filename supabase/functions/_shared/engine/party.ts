@@ -1,14 +1,14 @@
 /**
- * CASE 1225 v3 — "The Mole" party engine.
+ * CASE 1225 v3 — "The Grinch" party engine.
  *
  * Five games (Christmas Chaos, Face Down, The Christmas Heist, The Christmas Auction,
  * The Final Mission), three teams, TWO separate scoring systems:
  *   - team points (leaderboard): awarded to a team, credited to its members at that moment
  *   - auction credits (spendable, per player): never touch the leaderboard
- * plus the Mole's secret missions/powers, the final vote and the reveal.
+ * plus the Grinch's secret missions/powers, the final vote and the reveal.
  *
- * Security boundary: partyPlayerView / partyDisplayView are allow-lists. The Mole's identity,
- * missions, powers and score appear ONLY in the Mole's own view and the admin view, and to
+ * Security boundary: partyPlayerView / partyDisplayView are allow-lists. The Grinch's identity,
+ * missions, powers and score appear ONLY in the Grinch's own view and the admin view, and to
  * everyone after the host triggers the reveal. Envelope contents go only to the winner.
  */
 import { announce, audit, cue, defineAction, freezeTimer, me, nameOf, pauseHooks, player, requireAdmin, send, thawTimer, type Ctx } from './actions.ts';
@@ -338,7 +338,7 @@ defineAction('p.fd.resolve', (c) => {
   for (const t of s.party.teams) award(s, c.now, { teamId: t.id, points: win ? s.party.scoring.facedownWin : 0, reason: 'Face Down: investigators win', game: 'facedown', ref: `facedown:win:${t.id}` });
   for (const p of s.players) credit(s, c.now, { playerId: p.id, amount: win ? s.party.credits.facedownWin : 0, reason: 'Face Down win', ref: `facedown:credit:${p.id}` });
   g.status = 'done';
-  announce(s, c.now, win ? 'THE INVESTIGATORS WIN.' : 'THE MOLE WINS.', `Final total ${total}.${win ? ` +${s.party.scoring.facedownWin} to every team.` : ''}`, win ? 'festive' : 'critical', 'reveal');
+  announce(s, c.now, win ? 'THE INVESTIGATORS WIN.' : 'THE GRINCH WINS.', `Final total ${total}.${win ? ` +${s.party.scoring.facedownWin} to every team.` : ''}`, win ? 'festive' : 'critical', 'reveal');
   audit(c, 'Face Down resolved', `${total} → ${g.outcome}`);
   return { total, outcome: g.outcome };
 });
@@ -522,7 +522,7 @@ function finishFinal(c: Ctx, outcome: 'complete' | 'failed') {
   const win = outcome === 'complete';
   for (const t of s.party.teams) award(s, c.now, { teamId: t.id, points: win ? s.party.scoring.finalWin : 0, reason: 'Final Mission complete', game: 'final', ref: `final:win:${t.id}` });
   for (const p of s.players) credit(s, c.now, { playerId: p.id, amount: win ? s.party.credits.finalWin : 0, reason: 'Final Mission complete', ref: `final:credit:${p.id}` });
-  announce(s, c.now, win ? 'MISSION COMPLETE.' : 'MISSION FAILED.', win ? `+${s.party.scoring.finalWin} to every team.` : 'The Mole has bought themselves time.', win ? 'festive' : 'critical', 'reveal');
+  announce(s, c.now, win ? 'MISSION COMPLETE.' : 'MISSION FAILED.', win ? `+${s.party.scoring.finalWin} to every team.` : 'The Grinch has bought themselves time.', win ? 'festive' : 'critical', 'reveal');
 }
 defineAction('p.final.answer', (c) => {
   const m = me(c);
@@ -605,7 +605,7 @@ defineAction('p.scoring.config', (c) => {
   audit(c, 'Scoring rules edited');
 });
 
-// ------------------------------------------------------------------ the Mole
+// ------------------------------------------------------------------ the Grinch
 function toMole(c: Ctx, subject: string, body: string) {
   send(c.s, c.now, { kind: 'private', to: moleId(c.s), from: 'UNKNOWN SENDER', subject, body, classification: 'TOP SECRET' });
 }
@@ -622,7 +622,7 @@ defineAction('p.mole.config', (c) => {
     }
   }
   if (c.p.pointsPerMission !== undefined) m.pointsPerMission = Math.trunc(num(c.p, 'pointsPerMission', 20));
-  audit(c, 'Mole configuration edited');
+  audit(c, 'Grinch configuration edited');
 });
 defineAction('p.mole.mission', (c) => {
   requireAdmin(c);
@@ -631,14 +631,14 @@ defineAction('p.mole.mission', (c) => {
   const status = ['hidden', 'active', 'success', 'fail'].includes(c.p.status) ? c.p.status : fail('Unknown status.');
   mi.status = status;
   if (status === 'active') toMole(c, 'A new secret mission', `${PARTY_INFO[k].title}: ${mi.text}`);
-  if (status === 'success') toMole(c, 'Mission accomplished', `${PARTY_INFO[k].title}: +${c.s.party.mole.pointsPerMission} Mole points.`);
-  if (status === 'fail') toMole(c, 'Mission failed', `${PARTY_INFO[k].title}: no Mole points this time.`);
-  audit(c, 'Mole mission', `${PARTY_INFO[k].title} → ${status}`);
+  if (status === 'success') toMole(c, 'Mission accomplished', `${PARTY_INFO[k].title}: +${c.s.party.mole.pointsPerMission} Grinch points.`);
+  if (status === 'fail') toMole(c, 'Mission failed', `${PARTY_INFO[k].title}: no Grinch points this time.`);
+  audit(c, 'Grinch mission', `${PARTY_INFO[k].title} → ${status}`);
 });
 defineAction('p.mole.adjust', (c) => {
   requireAdmin(c);
   c.s.party.mole.adjustment = Math.trunc(num(c.p, 'adjustment'));
-  audit(c, 'Mole score adjusted');
+  audit(c, 'Grinch score adjusted');
 });
 
 /** Apply an approved power. Effects are limited by design: nothing auto-fails a challenge or edits answers. */
@@ -655,7 +655,7 @@ function applyPower(c: Ctx, k: PartyKey) {
     e.boost += s.party.games.auction.santaBoost;
   }
   if (k === 'heist') {
-    // FALSE TRAIL: a misleading clue, sent to the Mole's current team as if it were a normal clue
+    // FALSE TRAIL: a misleading clue, sent to the Grinch's current team as if it were a normal clue
     if (!text) fail('Write the misleading clue first.');
     const team = teamOf(s, moleId(s));
     for (const m of team?.members ?? []) send(s, c.now, { kind: 'system', to: m, from: 'The Christmas Heist', subject: 'A new clue has surfaced', body: text });
@@ -696,11 +696,11 @@ defineAction('p.mole.power', (c) => {
     default:
       fail('Unknown operation.');
   }
-  audit(c, `Mole power ${c.p.op}`, `${pw.name}`);
+  audit(c, `Grinch power ${c.p.op}`, `${pw.name}`);
 });
 defineAction('p.mole.use', (c) => {
   const m = me(c);
-  // Deliberately generic: a non-Mole probing this endpoint learns nothing.
+  // Deliberately generic: a non-Grinch probing this endpoint learns nothing.
   if (m.id !== moleId(c.s)) fail('Not available.', 'forbidden');
   const k = keyFrom(c.p);
   const pw = c.s.party.mole.powers[k];
@@ -716,8 +716,8 @@ defineAction('p.vote.status', (c) => {
   const st = ['closed', 'open', 'locked'].includes(c.p.status) ? c.p.status : fail('Unknown status.');
   c.s.party.vote.status = st;
   if (st === 'open') {
-    announce(c.s, c.now, 'WHO IS THE MOLE?', 'Cast your secret vote on your phone.', 'critical', 'alert');
-    send(c.s, c.now, { kind: 'system', to: null, subject: 'The final vote is open', body: 'Open “Vote” and choose who you think the Mole is. Nobody can see your vote.' });
+    announce(c.s, c.now, 'WHO IS THE GRINCH?', 'Cast your secret vote on your phone.', 'critical', 'alert');
+    send(c.s, c.now, { kind: 'system', to: null, subject: 'The final vote is open', body: 'Open “Vote” and choose who you think the Grinch is. Nobody can see your vote.' });
   }
   if (st === 'locked') announce(c.s, c.now, 'THE VOTES ARE IN.', 'The truth is about to be revealed.', 'critical', 'chime');
   audit(c, 'Vote', st);
@@ -848,8 +848,8 @@ export function partyPlayerView(s: CaseState, pid: string) {
     myPointsLog: s.party.teamPoints.filter((a) => a.members.includes(pid)).map((a) => ({ id: a.id, points: a.points, reason: a.reason, at: a.at, team: s.party.teams.find((t) => t.id === a.teamId)?.name ?? '' })),
     credits: creditSummary(s, pid),
     games: publicGames(s, pid),
-    vote: { status: s.party.vote.status, mine: s.party.vote.ballots[pid] ?? null, submitted: Object.keys(s.party.vote.ballots).length, total: s.players.length },
-    // The Mole's private file — present in the response ONLY for the Mole.
+    vote: { status: s.party.vote.status, mine: s.party.vote.ballots[pid] ?? null, submitted: Object.keys(s.party.vote.ballots).length, total: s.players.length, threshold: s.party.vote.threshold },
+    // The Grinch's private file — present in the response ONLY for the Grinch.
     mole: isMole
       ? {
           missions: PARTY_KEYS.map((k) => ({ key: k, game: PARTY_INFO[k].title, status: m.missions[k].status, text: m.missions[k].status === 'hidden' ? null : m.missions[k].text })),

@@ -20,14 +20,14 @@ export default function VoteTab() {
     return (
       <div className="space-y-4">
         <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl bg-gradient-to-br from-berry to-[#4d1019] p-6 text-center">
-          <div className="label !text-amber">The Mole was</div>
+          <div className="label !text-amber">The Grinch was</div>
           <div className="mt-1 font-display text-5xl font-semibold">{r.moleName}</div>
-          <div className="mt-3 text-cream/85">{r.correctCount} of {r.totalVotes} guessed right — {r.outcome === 'investigators' ? 'the investigators win!' : `the Mole wins (needed ${r.threshold}).`}</div>
+          <div className="mt-3 text-cream/85">{r.correctCount} of {r.totalVotes} guessed right — {r.outcome === 'investigators' ? 'the investigators win!' : `the Grinch wins (needed ${r.threshold}).`}</div>
         </motion.div>
         {mine && (
           <div className="card flex items-center gap-3 p-4">
             {right ? <CheckCircle2 className="h-6 w-6 text-emerald-300" /> : <XCircle className="h-6 w-6 text-crit" />}
-            <div className="font-medium">{right ? 'You found the Mole!' : `You voted for ${view.players.find((p) => p.id === mine.suspectId)?.name}.`}</div>
+            <div className="font-medium">{right ? 'You found the Grinch!' : `You voted for ${view.players.find((p) => p.id === mine.suspectId)?.name}.`}</div>
           </div>
         )}
         <div className="paper p-5">
@@ -41,7 +41,7 @@ export default function VoteTab() {
           ))}
         </div>
         <div className="card p-5">
-          <div className="label mb-2">The Mole’s secret missions · {r.moleScore} Mole points</div>
+          <div className="label mb-2">The Grinch’s secret missions · {r.moleScore} Grinch points</div>
           {r.missions.map((m) => (
             <div key={m.game} className="border-b border-line/60 py-2 text-sm last:border-0">
               <div className="flex justify-between"><b>{m.game}</b><span className={m.status === 'success' ? 'text-crit' : 'text-steel'}>{m.status === 'success' ? 'Succeeded' : m.status === 'fail' ? 'Failed' : 'Not used'}</span></div>
@@ -58,8 +58,8 @@ export default function VoteTab() {
     <div className="space-y-5">
       <div>
         <div className="label !text-signal">The finale</div>
-        <h1 className="font-display text-[30px] font-semibold">Who is the Mole?</h1>
-        <p className="mt-1 text-sm text-steel">Your vote is secret. If 7 or more of the 12 name the Mole, the investigators win.</p>
+        <h1 className="font-display text-[30px] font-semibold">Who is the Grinch?</h1>
+        <p className="mt-1 text-sm text-steel">Your vote is secret. If 7 or more of the 12 name the Grinch, the investigators win.</p>
       </div>
       {v.mine ? (
         <div className="card p-6 text-center">

@@ -33,7 +33,7 @@ async function load(): Promise<{ doc: CaseState; version: number }> {
     const doc = data.doc as CaseState;
     if (!doc.ar) doc.ar = createSeedState().ar; // upgrade a v1 document in place (saved on next write)
     ensureAuth(doc);
-    upgradeDoc(doc); // v3: add the Mole party system if missing (saved on next write)
+    upgradeDoc(doc); // v3: add the Grinch party system if missing (saved on next write)
     return { doc, version: Number(data.version) };
   }
   // First run: initialise from the server-side seed.

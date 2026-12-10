@@ -119,10 +119,10 @@ function Facedown() {
           <div>
             <div className="label">Running total</div>
             <div className={cx('font-display text-6xl font-semibold tabular-nums', total > g.threshold ? 'text-crit' : 'text-paper')}>{total}</div>
-            <div className="text-xs text-steel">Over {g.threshold}: the Mole wins · {aceLabel(g.aceMode, g.aceCustom)}</div>
+            <div className="text-xs text-steel">Over {g.threshold}: the Grinch wins · {aceLabel(g.aceMode, g.aceCustom)}</div>
           </div>
           {g.doubleNext && <Badge tone="crit" dot>Next card is DOUBLED (Double Trouble)</Badge>}
-          {g.outcome && <Badge tone={g.outcome === 'mole' ? 'crit' : 'green'} className="!text-sm">{g.outcome === 'mole' ? 'Mole wins' : 'Investigators win'}</Badge>}
+          {g.outcome && <Badge tone={g.outcome === 'mole' ? 'crit' : 'green'} className="!text-sm">{g.outcome === 'mole' ? 'Grinch wins' : 'Investigators win'}</Badge>}
         </div>
         {g.status === 'live' && !g.outcome && (
           <>
@@ -173,7 +173,7 @@ function FacedownRules() {
         </select>
       </Field>
       {g.aceMode === 'custom' && <Field label="Custom Ace value"><input type="number" className="input" defaultValue={g.aceCustom} onBlur={(e) => act('p.game.config', { key: 'facedown', patch: { aceCustom: e.target.value } })} /></Field>}
-      <Field label="Mole wins if total is over"><input type="number" className="input" defaultValue={g.threshold} onBlur={(e) => act('p.game.config', { key: 'facedown', patch: { threshold: e.target.value } })} /></Field>
+      <Field label="Grinch wins if total is over"><input type="number" className="input" defaultValue={g.threshold} onBlur={(e) => act('p.game.config', { key: 'facedown', patch: { threshold: e.target.value } })} /></Field>
       <Field label="Starting total"><input type="number" className="input" defaultValue={g.startingTotal} onBlur={(e) => act('p.game.config', { key: 'facedown', patch: { startingTotal: e.target.value } })} /></Field>
     </Card>
   );

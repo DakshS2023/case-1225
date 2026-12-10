@@ -16,11 +16,11 @@ export default function MoleAdmin() {
   const [adj, setAdj] = useState(m.adjustment);
   return (
     <div className="space-y-5">
-      <PageHeader kicker="Top secret · host only" title="The Mole" sub={`${mole?.name} is the Mole. Change who it is in Settings → Story.`} />
+      <PageHeader kicker="Top secret · host only" title="The Grinch" sub={`${mole?.name} is the Grinch. Change who it is in Settings → Story.`} />
       <Card className="flex flex-wrap items-center gap-4 border-crit/40 p-4">
         <Skull className="h-6 w-6 text-crit" />
         <div>
-          <div className="label">Secret Mole score</div>
+          <div className="label">Secret Grinch score</div>
           <div className="font-display text-3xl font-semibold">{moleScore(s)}</div>
         </div>
         <div className="text-xs text-steel">{m.pointsPerMission} per successful mission</div>
@@ -45,7 +45,7 @@ export default function MoleAdmin() {
                 {texts[`m-${k}`] !== undefined && texts[`m-${k}`] !== mi.text && <Button size="sm" variant="ghost" icon={<Save className="h-3.5 w-3.5" />} onClick={() => act('p.mole.config', { missions: { [k]: texts[`m-${k}`] } }, { success: 'Mission saved' })}>Save text</Button>}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <Badge tone={mi.status === 'active' ? 'crit' : mi.status === 'success' ? 'green' : 'steel'}>{mi.status}</Badge>
-                  {mi.status === 'hidden' && <Button size="sm" onClick={() => act('p.mole.mission', { key: k, status: 'active' }, { success: 'Mission sent to the Mole' })}>Activate</Button>}
+                  {mi.status === 'hidden' && <Button size="sm" onClick={() => act('p.mole.mission', { key: k, status: 'active' }, { success: 'Mission sent to the Grinch' })}>Activate</Button>}
                   {mi.status !== 'hidden' && (
                     <>
                       <Button size="sm" variant="secondary" icon={<Check className="h-3.5 w-3.5" />} onClick={() => act('p.mole.mission', { key: k, status: 'success' })}>Success</Button>
@@ -59,8 +59,8 @@ export default function MoleAdmin() {
                 <div className="label mb-1 flex items-center gap-1"><Zap className="h-3 w-3" /> Special power: {pw.name}</div>
                 <p className="text-sm text-steel">{pw.description}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <Badge tone={pw.state === 'requested' ? 'crit' : pw.state === 'available' ? 'amber' : pw.state === 'used' ? 'green' : 'steel'} dot={pw.state === 'requested'}>{pw.state === 'requested' ? 'Mole is asking to use it' : pw.state}</Badge>
-                  {(pw.state === 'off' || pw.state === 'declined') && <Button size="sm" onClick={() => act('p.mole.power', { key: k, op: 'enable' }, { success: 'Power offered to the Mole' })}>Offer to Mole</Button>}
+                  <Badge tone={pw.state === 'requested' ? 'crit' : pw.state === 'available' ? 'amber' : pw.state === 'used' ? 'green' : 'steel'} dot={pw.state === 'requested'}>{pw.state === 'requested' ? 'Grinch is asking to use it' : pw.state}</Badge>
+                  {(pw.state === 'off' || pw.state === 'declined') && <Button size="sm" onClick={() => act('p.mole.power', { key: k, op: 'enable' }, { success: 'Power offered to the Grinch' })}>Offer to Grinch</Button>}
                   {pw.state === 'available' && <Button size="sm" variant="ghost" onClick={() => act('p.mole.power', { key: k, op: 'disable' })}>Take back</Button>}
                   {pw.state === 'requested' && (
                     <>
@@ -80,7 +80,7 @@ export default function MoleAdmin() {
           </Card>
         );
       })}
-      <p className="text-xs text-steel">Powers never make a challenge impossible or change anyone’s answers. Double Trouble doubles one card; Santa’s Secret raises one minimum bid; False Trail sends one clue to the Mole’s current team; Last Christmas shows a 60-second interruption; Christmas Mix-Up is physical (you approve it here).</p>
+      <p className="text-xs text-steel">Powers never make a challenge impossible or change anyone’s answers. Double Trouble doubles one card; Santa’s Secret raises one minimum bid; False Trail sends one clue to the Grinch’s current team; Last Christmas shows a 60-second interruption; Christmas Mix-Up is physical (you approve it here).</p>
     </div>
   );
 }

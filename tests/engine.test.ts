@@ -253,7 +253,7 @@ describe('AR markers', () => {
 import { attemptLogin, DEFAULT_ADMIN_PIN, sessionValid } from '../supabase/functions/_shared/engine/index.ts';
 
 describe('PIN login', () => {
-  it('every guest gets a 4-digit PIN; host starts at the default', () => {
+  it('everyone starts on the one shared 4-digit PIN', () => {
     const s = createSeedState();
     for (const p of s.players) expect(s.auth.pins[p.id]).toMatch(/^\d{4}$/);
     expect(s.auth.pins.daksh).toBe(DEFAULT_ADMIN_PIN);

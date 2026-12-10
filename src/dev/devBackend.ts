@@ -8,7 +8,7 @@
  * NOT SECURE: in this mode the full case document — including the solution — lives in
  * the browser. It is compiled out of production builds when VITE_SUPABASE_* are set.
  *
- * Same PIN rules as production: guests' PINs are in Host → Settings; the host starts at 2512.
+ * Same PIN rules as production: everyone starts on PIN 1225 (change in Host → Settings).
  */
 import { adminView, applyAction, attemptLogin, canAccessAsset, displayView, ensureAuth, playerView, sessionValid, uid, type Actor, type CaseState } from '@engine/index.ts';
 import { createSeedState, upgradeDoc } from '../../supabase/functions/_shared/seed';

@@ -1,8 +1,7 @@
 import { Crosshair, Gavel, LogOut, Monitor, Pause, Play, Settings, Skull, SkipForward, Sparkles, Trophy, Users, Wallet } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { AsyncButton, DevBanner, Logo, Spinner } from '../../components/ui';
-import { IS_DEV_MODE } from '../../lib/backend';
+import { AsyncButton, Logo, Spinner } from '../../components/ui';
 import { cx } from '../../lib/format';
 import { useSession } from '../../state/session';
 import { ViewProvider } from '../../state/view';
@@ -35,7 +34,7 @@ const NAV: { to: string; label: string; icon: ReactNode }[] = [
   { to: 'teams', label: 'Teams', icon: <Users className="h-4 w-4" /> },
   { to: 'games', label: 'Games', icon: <Crosshair className="h-4 w-4" /> },
   { to: 'auction', label: 'Auction', icon: <Wallet className="h-4 w-4" /> },
-  { to: 'mole', label: 'Mole', icon: <Skull className="h-4 w-4" /> },
+  { to: 'mole', label: 'Grinch', icon: <Skull className="h-4 w-4" /> },
   { to: 'points', label: 'Points', icon: <Trophy className="h-4 w-4" /> },
   { to: 'finale', label: 'Finale', icon: <Gavel className="h-4 w-4" /> },
   { to: 'settings', label: 'Settings', icon: <Settings className="h-4 w-4" /> },
@@ -50,8 +49,7 @@ function Shell() {
 
   return (
     <div className="night min-h-[100dvh]">
-      {IS_DEV_MODE && <DevBanner />}
-      <header className="sticky top-0 z-30 border-b border-signal/20 bg-ink/90 backdrop-blur-md safe-top">
+            <header className="sticky top-0 z-30 border-b border-signal/20 bg-ink/90 backdrop-blur-md safe-top">
         <div className="flex h-14 items-center gap-3 px-4">
           <Logo size="sm" />
           <span className="hidden text-xs text-steel sm:inline">Host panel</span>

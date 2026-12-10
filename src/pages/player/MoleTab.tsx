@@ -4,8 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Sheet } from '../../components/ui';
 import { cx, time } from '../../lib/format';
 import { usePV } from './ctx';
+import GrinchHandbook from './GrinchHandbook';
 
-/** Only the Mole ever receives `party.mole` from the server, so only the Mole can render this page. */
+/** Only the Grinch ever receives `party.mole` from the server, so only the Grinch can render this page. */
 export default function MoleTab() {
   const { view, act } = usePV();
   const nav = useNavigate();
@@ -31,19 +32,20 @@ export default function MoleTab() {
     <div className="space-y-4">
       <div className="flex items-start justify-between">
         <div>
-          <div className="label !text-crit">You are the Mole</div>
+          <div className="label !text-crit">You are the Grinch</div>
           <h1 className="font-display text-[28px] font-semibold">Secret orders</h1>
         </div>
         <Button size="sm" variant="secondary" icon={<EyeOff className="h-4 w-4" />} onClick={() => nav('/app', { replace: true })}>Hide</Button>
       </div>
       <div className="paper flex items-center justify-between p-4">
         <div>
-          <div className="label">Secret Mole points</div>
+          <div className="label">Secret Grinch points</div>
           <div className="font-display text-4xl font-semibold">{m.score}</div>
         </div>
         <p className="max-w-[55%] text-right text-xs text-pine/70">+{m.pointsPerMission} for each successful mission. Nobody sees this until the reveal.</p>
       </div>
-      <p className="text-sm text-steel">Play normally. Missions appear when the host activates them; powers need the host’s approval.</p>
+      <GrinchHandbook threshold={view.party.vote.threshold} perMission={m.pointsPerMission} />
+      <div className="label pt-2">Your missions and powers, game by game</div>
 
       {m.missions.map((mi) => {
         const pw = m.powers.find((p) => p.key === mi.key)!;

@@ -101,7 +101,7 @@ export interface Stage {
   title: string;
   kind: StageKind;
   gameKey: GameKey | null; // legacy v1/v2 games (unused in v3)
-  party?: PartyKey | null; // v3: which of the five Mole games this stage is
+  party?: PartyKey | null; // v3: which of the five Grinch games this stage is
   plannedStart: string; // "19:30"
   durationMin: number;
   tvHeadline: string;
@@ -418,8 +418,8 @@ export interface AuthState {
 }
 
 // =====================================================================
-// v3 — "The Mole" party system: teams, five games, team points, auction
-// credits (separate!), the Mole's secret missions/powers, the final vote.
+// v3 — "The Grinch" party system: teams, five games, team points, auction
+// credits (separate!), the Grinch's secret missions/powers, the final vote.
 // =====================================================================
 export type PartyKey = 'chaos' | 'facedown' | 'heist' | 'auction' | 'final';
 export const PARTY_KEYS: PartyKey[] = ['chaos', 'facedown', 'heist', 'auction', 'final'];
@@ -469,7 +469,7 @@ export interface FacedownPartyGame extends PartyGameBase {
   aceMode: AceMode;
   aceCustom: number;
   startingTotal: number;
-  threshold: number; // over this => the Mole wins
+  threshold: number; // over this => the Grinch wins
   cards: FdCard[];
   doubleNext: boolean; // set when the host approves DOUBLE TROUBLE
   outcome: 'mole' | 'investigators' | null;

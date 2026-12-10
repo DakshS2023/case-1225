@@ -1,10 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Gamepad2, Home as HomeIcon, KeyRound, Radio, Trophy, Vote, Wallet } from 'lucide-react';
+import { Gamepad2, Home as HomeIcon, KeyRound, LogOut, Radio, Trophy, Vote, Wallet } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Snow } from '../../components/Decor';
-import { DevBanner, Logo, Spinner } from '../../components/ui';
-import { IS_DEV_MODE } from '../../lib/backend';
+import { Logo, Spinner } from '../../components/ui';
 import { cx } from '../../lib/format';
 import { useSession } from '../../state/session';
 import { ViewProvider } from '../../state/view';
@@ -33,6 +32,7 @@ export const PENDING_AR = 'case1225.pendingAr';
 
 function Shell() {
   const { view, backend } = usePV();
+  const { logout } = useSession();
   const nav = useNavigate();
   const loc = useLocation();
   const party = view.party;
@@ -94,12 +94,11 @@ function Shell() {
   return (
     <div className="night relative min-h-[100dvh]">
       <Snow count={22} />
-      {IS_DEV_MODE && <DevBanner />}
-      <header className="sticky top-0 z-30 bg-ink/70 backdrop-blur-md safe-top">
+            <header className="sticky top-0 z-30 bg-ink/70 backdrop-blur-md safe-top">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-2 px-5">
           <button onClick={() => nav('/app')}><Logo size="sm" /></button>
           <div className="flex items-center gap-2">
-            {/* Only the Mole's phone ever renders this button (the server sends `mole` to nobody else). */}
+            {/* Only the Grinch's phone ever renders this button (the server sends `mole` to nobody else). */}
             {party.mole && (
               <button onClick={() => nav('/app/secret')} className="relative rounded-full border border-line p-2 text-steel" aria-label="Private">
                 <KeyRound className="h-4 w-4" />
@@ -112,6 +111,16 @@ function Shell() {
                 {myTeam.name.replace('Team ', '')}
               </span>
             )}
+            <button
+              onClick={async () => {
+                await logout();
+                nav('/login', { replace: true });
+              }}
+              className="flex items-center gap-1 rounded-full border border-line px-2.5 py-1.5 text-xs text-steel hover:border-crit/60 hover:text-crit"
+              aria-label="Log out"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Log out
+            </button>
           </div>
         </div>
         <div className="h-px bg-gradient-to-r from-transparent via-signal/40 to-transparent" />

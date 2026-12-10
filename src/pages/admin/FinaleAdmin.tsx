@@ -4,7 +4,7 @@ import { AsyncButton, Badge, Button, Card, PageHeader } from '../../components/u
 import { cx, time } from '../../lib/format';
 import { useAV } from './ctx';
 
-const STEPS = ['Case closed', 'The votes', 'Unmask the Mole', 'The missions', 'Team results', 'Who won'];
+const STEPS = ['Case closed', 'The votes', 'Unmask the Grinch', 'The missions', 'Team results', 'Who won'];
 
 export default function FinaleAdmin() {
   const { view, act } = useAV();
@@ -15,7 +15,7 @@ export default function FinaleAdmin() {
   const r = partyReveal({ ...s, story: { ...s.story, revealed: true } });
   return (
     <div className="space-y-5">
-      <PageHeader kicker="Finale" title="Final vote & Grand Reveal" sub={`${ballots.length}/12 votes · ${r?.correctCount ?? 0} name the Mole (needs ${v.threshold})`} />
+      <PageHeader kicker="Finale" title="Final vote & Grand Reveal" sub={`${ballots.length}/12 votes · ${r?.correctCount ?? 0} name the Grinch (needs ${v.threshold})`} />
       <Card className="flex flex-wrap items-center gap-2 p-4">
         <Badge tone={v.status === 'open' ? 'crit' : 'steel'} dot={v.status === 'open'}>Voting {v.status}</Badge>
         <div className="ml-auto flex gap-2">
@@ -29,7 +29,7 @@ export default function FinaleAdmin() {
         <div className="label mb-2">Grand Reveal on the TV — step through in order</div>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {STEPS.map((t, i) => (
-            <button key={t} onClick={() => (s.story.revealed || i > 0 || confirm('Start the Grand Reveal? Everyone will learn who the Mole is.')) && act('p.reveal', { step: i })} className={cx('rounded-lg border px-3 py-3 text-left text-sm', s.story.revealed && s.display.revealStep === i && s.display.scene === 'reveal' ? 'border-crit bg-crit/15' : 'border-line')}>
+            <button key={t} onClick={() => (s.story.revealed || i > 0 || confirm('Start the Grand Reveal? Everyone will learn who the Grinch is.')) && act('p.reveal', { step: i })} className={cx('rounded-lg border px-3 py-3 text-left text-sm', s.story.revealed && s.display.revealStep === i && s.display.scene === 'reveal' ? 'border-crit bg-crit/15' : 'border-line')}>
               <div className="text-[10px] uppercase tracking-wider text-steel">Step {i + 1}</div>
               {t}
             </button>
@@ -37,7 +37,7 @@ export default function FinaleAdmin() {
         </div>
         <div className="mt-3 flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-signal" />
-          <span className="text-sm text-steel">Outcome if revealed now: <b className="text-paper">{r?.outcome === 'investigators' ? 'investigators win' : 'the Mole wins'}</b> · winning team: <b className="text-paper">{r?.winningTeam?.name}</b></span>
+          <span className="text-sm text-steel">Outcome if revealed now: <b className="text-paper">{r?.outcome === 'investigators' ? 'investigators win' : 'the Grinch wins'}</b> · winning team: <b className="text-paper">{r?.winningTeam?.name}</b></span>
           {s.story.revealed && <Button size="sm" variant="ghost" className="ml-auto" icon={<RotateCcw className="h-4 w-4" />} onClick={() => confirm('Withdraw the reveal (rehearsal only)?') && act('p.reveal.undo')}>Withdraw</Button>}
         </div>
       </Card>

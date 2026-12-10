@@ -39,7 +39,7 @@ describe('Teams and team points', () => {
 });
 
 describe('Face Down (v3)', () => {
-  it('odd subtract, even add, J/Q/K zero, over 50 => Mole wins; Double Trouble doubles the next card only', () => {
+  it('odd subtract, even add, J/Q/K zero, over 50 => Grinch wins; Double Trouble doubles the next card only', () => {
     let s = act(createSeedState(), ADMIN, 'p.game.start', { key: 'facedown' });
     s = act(s, ADMIN, 'p.mole.power', { key: 'facedown', op: 'enable' });
     s = act(s, P('julie'), 'p.mole.use', { key: 'facedown' });
@@ -103,8 +103,8 @@ describe('The Christmas Auction', () => {
   });
 });
 
-describe('The Mole stays secret', () => {
-  it('only the Mole and the host see missions, powers and the Mole score', () => {
+describe('The Grinch stays secret', () => {
+  it('only the Grinch and the host see missions, powers and the Grinch score', () => {
     let s = act(createSeedState(), ADMIN, 'p.mole.mission', { key: 'chaos', status: 'active' });
     s = act(s, ADMIN, 'p.mole.mission', { key: 'chaos', status: 'success' });
     const mission = s.party.mole.missions.chaos.text;
@@ -119,7 +119,7 @@ describe('The Mole stays secret', () => {
     expect(tv).not.toContain(mission);
     expect(tv).not.toContain('Double Trouble');
   });
-  it('non-Moles cannot use powers; powers need host approval', () => {
+  it('non-Grinches cannot use powers; powers need host approval', () => {
     let s = act(createSeedState(), ADMIN, 'p.mole.power', { key: 'final', op: 'enable' });
     expect(() => run(s, P('raj'), 'p.mole.use', { key: 'final' })).toThrow('Not available');
     s = act(s, P('julie'), 'p.mole.use', { key: 'final', text: 'Silence!' });
@@ -143,7 +143,7 @@ describe('Final Mission, vote and reveal', () => {
     expect(s.party.games.final.outcome).toBe('complete');
     expect(pv(s, 'raj').standings.every((r) => r.points === 20)).toBe(true);
   });
-  it('votes are private; investigators win with 7+ correct; reveal exposes the Mole only after', () => {
+  it('votes are private; investigators win with 7+ correct; reveal exposes the Grinch only after', () => {
     let s = act(createSeedState(), ADMIN, 'p.vote.status', { status: 'open' });
     const voters = s.players.filter((p) => p.id !== 'julie');
     voters.forEach((p, i) => (s = act(s, P(p.id), 'p.vote', { suspectId: i < 7 ? 'julie' : 'raj' === p.id ? 'geri' : 'raj', reason: 'hunch' })));

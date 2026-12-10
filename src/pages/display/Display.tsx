@@ -1,6 +1,6 @@
 /**
  * /display — the public TV. Unauthenticated and read-only: it receives only the public
- * DisplayView (no Mole identity, missions, ballots or envelope contents before the reveal).
+ * DisplayView (no Grinch identity, missions, ballots or envelope contents before the reveal).
  */
 import type { DisplayView } from '@engine/views.ts';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -85,7 +85,7 @@ function TopBar() {
     <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-[3vw] py-[2.2vh] text-[1.05vw] font-semibold uppercase tracking-[0.25em] text-steel">
       <div className="flex items-center gap-[1vw]">
         <span className={cx('h-[0.7vw] w-[0.7vw] rounded-full', view.event.status === 'live' ? 'blink bg-amber' : view.event.status === 'paused' ? 'bg-crit' : 'bg-steel')} />
-        <span className="font-display text-[1.4vw] normal-case tracking-normal text-paper">Case <i className="gold-text">1225</i></span> · {view.event.status === 'paused' ? 'A short pause' : 'There is a Mole among us'}
+        <span className="font-display text-[1.4vw] normal-case tracking-normal text-paper">Case <i className="gold-text">1225</i></span> · {view.event.status === 'paused' ? 'A short pause' : 'There is a Grinch among us'}
       </div>
       <div className="hidden md:block">{stage?.title}</div>
       <div>{clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
@@ -157,7 +157,7 @@ function Opening() {
           <Logo size="xl" sub={false} />
           <Candle className="mb-[1vh] h-[16vh] w-[3vw]" />
         </div>
-        <div className="mt-[3vh] font-display text-[2.4vw] italic text-signal">There is a Mole among us</div>
+        <div className="mt-[3vh] font-display text-[2.4vw] italic text-signal">There is a Grinch among us</div>
         <div className="mt-[2vh] max-w-[42vw] text-[1.6vw] text-paper/75">Twelve guests. Three teams. Five games. One of you is secretly working against everyone.</div>
       </div>
       <div className="flex gap-[2.5vw]">
@@ -227,7 +227,7 @@ function FacedownScene() {
   return (
     <div className="w-full text-center">
       <Kicker>Face Down</Kicker>
-      <div className="mt-[1vh] text-[1.6vw] text-steel">Even cards add · Odd cards subtract · J Q K are zero · Over {f.threshold}: the Mole wins</div>
+      <div className="mt-[1vh] text-[1.6vw] text-steel">Even cards add · Odd cards subtract · J Q K are zero · Over {f.threshold}: the Grinch wins</div>
       <motion.div key={f.total} initial={{ scale: 1.2, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} className={cx('mt-[2vh] font-display text-[14vw] font-semibold leading-none tabular-nums', danger ? 'text-crit' : 'text-paper')}>{f.total}</motion.div>
       <div className="mx-auto mt-[4vh] flex max-w-[85vw] flex-wrap justify-center gap-[0.8vw]">
         {f.cards.map((c) => (
@@ -238,7 +238,7 @@ function FacedownScene() {
           </motion.div>
         ))}
       </div>
-      {f.outcome && <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className={cx('mt-[4vh] font-display text-[4vw] font-semibold', f.outcome === 'mole' ? 'text-crit' : 'text-[#9fd0a8]')}>{f.outcome === 'mole' ? 'THE MOLE WINS.' : 'THE INVESTIGATORS WIN.'}</motion.div>}
+      {f.outcome && <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className={cx('mt-[4vh] font-display text-[4vw] font-semibold', f.outcome === 'mole' ? 'text-crit' : 'text-[#9fd0a8]')}>{f.outcome === 'mole' ? 'THE GRINCH WINS.' : 'THE INVESTIGATORS WIN.'}</motion.div>}
     </div>
   );
 }
@@ -332,7 +332,7 @@ function VoteScene() {
   return (
     <div className="text-center">
       <Kicker className="!text-crit">{v.status === 'open' ? 'The final vote' : 'The votes are in'}</Kicker>
-      <h1 className="mt-[2vh] font-display text-[7vw] font-semibold leading-none">Who is the Mole?</h1>
+      <h1 className="mt-[2vh] font-display text-[7vw] font-semibold leading-none">Who is the Grinch?</h1>
       <div className="mt-[5vh] flex justify-center gap-[0.8vw]">
         {Array.from({ length: v.total }).map((_, i) => (
           <motion.span key={i} className={cx('h-[3vw] w-[3vw] rounded-full border-2', i < v.submitted ? 'border-signal bg-signal' : 'border-line')} animate={i < v.submitted ? { scale: [1.3, 1] } : {}} />
@@ -346,7 +346,7 @@ function VoteScene() {
 function RevealScene({ step }: { step: number }) {
   const { view } = useDV();
   const r = view.party.reveal!;
-  if (step === 0) return <Headline kicker="Case 1225" title="Case closed." sub="The Mole has been watching you all night. Let’s find out who." tone="critical" />;
+  if (step === 0) return <Headline kicker="Case 1225" title="Case closed." sub="The Grinch has been watching you all night. Let’s find out who." tone="critical" />;
   if (step === 1)
     return (
       <div className="w-full max-w-[70vw]">
@@ -365,17 +365,17 @@ function RevealScene({ step }: { step: number }) {
   if (step === 2)
     return (
       <div className="text-center">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.5 }} className="text-[1.6vw] font-semibold uppercase tracking-[0.5em] text-crit">The Mole is</motion.div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.5 }} className="text-[1.6vw] font-semibold uppercase tracking-[0.5em] text-crit">The Grinch is</motion.div>
         <motion.h1 initial={{ opacity: 0, scale: 0.7, filter: 'blur(20px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ delay: 2.2, duration: 1.6 }} className="mt-[4vh] font-display text-[13vw] font-semibold leading-none">{r.moleName}</motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 4 }} className="mt-[4vh] text-[2.2vw] text-steel">
-          {r.correctCount} of {r.totalVotes} guessed correctly — {r.outcome === 'investigators' ? <b className="text-[#9fd0a8]">the investigators win!</b> : <b className="text-crit">the Mole wins!</b>}
+          {r.correctCount} of {r.totalVotes} guessed correctly — {r.outcome === 'investigators' ? <b className="text-[#9fd0a8]">the investigators win!</b> : <b className="text-crit">the Grinch wins!</b>}
         </motion.p>
       </div>
     );
   if (step === 3)
     return (
       <div className="w-full max-w-[80vw]">
-        <Kicker className="mb-[3vh] text-center !text-crit">The Mole’s secret missions · {r.moleScore} Mole points</Kicker>
+        <Kicker className="mb-[3vh] text-center !text-crit">The Grinch’s secret missions · {r.moleScore} Grinch points</Kicker>
         <div className="grid grid-cols-1 gap-[1.6vh]">
           {r.missions.map((m, i) => (
             <motion.div key={m.game} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 + i * 0.35 }} className="flex items-center gap-[2vw] rounded-[0.8vw] border border-line bg-navy/70 px-[2vw] py-[1.6vh]">
@@ -398,7 +398,7 @@ function RevealScene({ step }: { step: number }) {
         </motion.div>
       )}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }} className="mt-[6vh] text-[2.4vw]">
-        {r.outcome === 'investigators' ? <>The investigators caught the Mole — prizes to <b>{r.correct.join(', ')}</b></> : <>The Mole, <b>{r.moleName}</b>, got away with it!</>}
+        {r.outcome === 'investigators' ? <>The investigators caught the Grinch — prizes to <b>{r.correct.join(', ')}</b></> : <>The Grinch, <b>{r.moleName}</b>, got away with it!</>}
       </motion.div>
       <div className="mt-[4vh] font-display text-[2.4vw] italic text-signal">Merry Christmas from Wintergate Hall</div>
     </div>
