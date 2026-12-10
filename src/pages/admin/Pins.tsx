@@ -63,8 +63,17 @@ export default function PinsAdmin() {
                 inputMode="numeric"
                 maxLength={4}
                 className="input !w-24 !py-2 text-center font-mono tracking-[0.3em]"
-                value={v ?? (show ? pins[p.id] ?? '' : '••••')}
-                onFocus={() => v === undefined && setEdit({ ...edit, [p.id]: pins[p.id] ?? '' })}
+                // Starts EMPTY when tapped, so a new 4-digit PIN can be typed straight in.
+                value={v ?? ''}
+                placeholder={show ? pins[p.id] ?? '' : '••••'}
+                onFocus={() => v === undefined && setEdit({ ...edit, [p.id]: '' })}
+                onBlur={() => {
+                  if (v === '') {
+                    const n = { ...edit };
+                    delete n[p.id];
+                    setEdit(n);
+                  }
+                }}
                 onChange={(e) => setEdit({ ...edit, [p.id]: e.target.value.replace(/\D/g, '').slice(0, 4) })}
                 aria-label={`PIN for ${p.name}`}
               />
@@ -73,7 +82,7 @@ export default function PinsAdmin() {
                 icon={<KeyRound className="h-3.5 w-3.5" />}
                 disabled={!dirty || !/^\d{4}$/.test(v ?? '')}
                 onRun={async () => {
-                  await act('auth.setPin', { id: p.id, pin: v }, { success: `PIN updated for ${p.name}` });
+                  await act('auth.setPin', { id: p.id, pin: v }, { success: `${p.name}'s PIN is now ${v}` });
                   const n = { ...edit };
                   delete n[p.id];
                   setEdit(n);
