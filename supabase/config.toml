@@ -1,0 +1,7 @@
+# Minimal Supabase CLI config for CASE 1225.
+project_id = "case-1225"
+
+[functions.case-api]
+# The function verifies the caller's JWT itself (and allows an unauthenticated
+# read-only TV view), so gateway JWT verification is disabled.
+verify_jwt = false

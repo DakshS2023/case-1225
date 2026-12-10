@@ -1,0 +1,9 @@
+{
+  "name": "CASE 1225 — A Christmas Mystery",
+  "short_name": "CASE 1225",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F2119",
+  "theme_color": "#0F2119",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
