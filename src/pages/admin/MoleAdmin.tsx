@@ -1,86 +1,66 @@
-import { moleScore, PARTY_INFO } from '@engine/party.ts';
-import type { PartyKey } from '@engine/types.ts';
-import { Check, Save, Skull, X, Zap } from 'lucide-react';
+import { scoreTotals } from '@engine/party.ts';
+import type { GrinchMission } from '@engine/types.ts';
+import { Check, Plus, RotateCcw, Save, Skull, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { AsyncButton, Badge, Button, Card, PageHeader } from '../../components/ui';
-import { cx, time } from '../../lib/format';
+import { cx } from '../../lib/format';
 import { useAV } from './ctx';
-import { PARTY_ORDER } from './kit';
 
 export default function MoleAdmin() {
   const { view, act } = useAV();
   const s = view.state;
-  const m = s.party.mole;
-  const mole = s.players.find((p) => p.id === s.story.murdererId);
-  const [texts, setTexts] = useState<Record<string, string>>({});
-  const [adj, setAdj] = useState(m.adjustment);
+  const grinch = s.players.find((p) => p.id === s.story.murdererId);
+  const [edit, setEdit] = useState<GrinchMission[] | null>(null);
+  const secret = s.party.ledger.filter((l) => l.side === 'grinch' && l.secret).reduce((n, l) => n + l.points, 0);
+  const total = scoreTotals(s, true).grinch;
   return (
     <div className="space-y-5">
-      <PageHeader kicker="Top secret · host only" title="The Grinch" sub={`${mole?.name} is the Grinch. Change who it is in Settings → Story.`} />
-      <Card className="flex flex-wrap items-center gap-4 border-crit/40 p-4">
+      <PageHeader kicker="Top secret · host only" title="The Grinch" sub={`${grinch?.name} is the Grinch. Change who it is in Settings → Story.`} />
+      <Card className="flex flex-wrap items-center gap-6 border-crit/40 p-4">
         <Skull className="h-6 w-6 text-crit" />
-        <div>
-          <div className="label">Secret Grinch score</div>
-          <div className="font-display text-3xl font-semibold">{moleScore(s)}</div>
-        </div>
-        <div className="text-xs text-steel">{m.pointsPerMission} per successful mission</div>
-        <label className="ml-auto flex items-center gap-2 text-sm text-steel">
-          Manual adjustment
-          <input type="number" className="input !w-20 !py-1.5" value={adj} onChange={(e) => setAdj(Number(e.target.value))} />
-          <Button size="sm" variant="secondary" disabled={adj === m.adjustment} onClick={() => act('p.mole.adjust', { adjustment: adj })}>Save</Button>
-        </label>
+        <div><div className="label">Grinch points (all)</div><div className="font-display text-3xl font-semibold">{total}</div></div>
+        <div><div className="label">of which secret</div><div className="font-display text-3xl font-semibold">{secret}</div></div>
+        <p className="text-xs text-steel">Secret points (missions, adjustments) stay hidden from everyone until the reveal.</p>
       </Card>
 
-      {PARTY_ORDER.map((k: PartyKey) => {
-        const mi = m.missions[k];
-        const pw = m.powers[k];
-        const reqEnv = pw.request?.envelopeId ? s.party.games.auction.envelopes.find((e) => e.id === pw.request!.envelopeId)?.label : null;
-        return (
-          <Card key={k} className={cx('p-4', (pw.state === 'requested' || mi.status === 'active') && 'border-crit/60')}>
-            <div className="font-display text-lg font-semibold">{PARTY_INFO[k].title}</div>
-            <div className="mt-3 grid gap-4 md:grid-cols-2">
-              <div>
-                <div className="label mb-1">Secret mission</div>
-                <textarea className="input min-h-[70px] text-sm" value={texts[`m-${k}`] ?? mi.text} onChange={(e) => setTexts({ ...texts, [`m-${k}`]: e.target.value })} />
-                {texts[`m-${k}`] !== undefined && texts[`m-${k}`] !== mi.text && <Button size="sm" variant="ghost" icon={<Save className="h-3.5 w-3.5" />} onClick={() => act('p.mole.config', { missions: { [k]: texts[`m-${k}`] } }, { success: 'Mission saved' })}>Save text</Button>}
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <Badge tone={mi.status === 'active' ? 'crit' : mi.status === 'success' ? 'green' : 'steel'}>{mi.status}</Badge>
-                  {mi.status === 'hidden' && <Button size="sm" onClick={() => act('p.mole.mission', { key: k, status: 'active' }, { success: 'Mission sent to the Grinch' })}>Activate</Button>}
-                  {mi.status !== 'hidden' && (
-                    <>
-                      <Button size="sm" variant="secondary" icon={<Check className="h-3.5 w-3.5" />} onClick={() => act('p.mole.mission', { key: k, status: 'success' })}>Success</Button>
-                      <Button size="sm" variant="secondary" icon={<X className="h-3.5 w-3.5" />} onClick={() => act('p.mole.mission', { key: k, status: 'fail' })}>Failed</Button>
-                      <Button size="sm" variant="ghost" onClick={() => act('p.mole.mission', { key: k, status: 'hidden' })}>Hide</Button>
-                    </>
-                  )}
-                </div>
-              </div>
-              <div>
-                <div className="label mb-1 flex items-center gap-1"><Zap className="h-3 w-3" /> Special power: {pw.name}</div>
-                <p className="text-sm text-steel">{pw.description}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <Badge tone={pw.state === 'requested' ? 'crit' : pw.state === 'available' ? 'amber' : pw.state === 'used' ? 'green' : 'steel'} dot={pw.state === 'requested'}>{pw.state === 'requested' ? 'Grinch is asking to use it' : pw.state}</Badge>
-                  {(pw.state === 'off' || pw.state === 'declined') && <Button size="sm" onClick={() => act('p.mole.power', { key: k, op: 'enable' }, { success: 'Power offered to the Grinch' })}>Offer to Grinch</Button>}
-                  {pw.state === 'available' && <Button size="sm" variant="ghost" onClick={() => act('p.mole.power', { key: k, op: 'disable' })}>Take back</Button>}
-                  {pw.state === 'requested' && (
-                    <>
-                      <AsyncButton size="sm" variant="danger" onRun={() => act('p.mole.power', { key: k, op: 'approve' }, { success: `${pw.name} activated` })}>Approve</AsyncButton>
-                      <Button size="sm" variant="secondary" onClick={() => act('p.mole.power', { key: k, op: 'decline' })}>Decline</Button>
-                    </>
-                  )}
-                </div>
-                {pw.request && pw.state === 'requested' && (
-                  <p className="mt-2 rounded-lg border border-line px-3 py-2 text-sm">
-                    Asked at {time(pw.request.at)}{reqEnv ? ` · envelope: ${reqEnv}` : ''}{pw.request.text ? ` · “${pw.request.text}”` : ''}
-                  </p>
-                )}
-                {pw.state === 'used' && pw.usedAt && <p className="mt-2 text-xs text-steel">Used at {time(pw.usedAt)}</p>}
+      <div className="flex items-center justify-between">
+        <div className="label">Secret missions</div>
+        {!edit ? <Button size="sm" variant="secondary" onClick={() => setEdit(s.party.missions.map((m) => ({ ...m })))}>Edit missions</Button> : <AsyncButton size="sm" icon={<Save className="h-4 w-4" />} onRun={async () => { await act('p.missions.config', { missions: edit }, { success: 'Missions saved' }); setEdit(null); }}>Save</AsyncButton>}
+      </div>
+
+      {!edit &&
+        s.party.missions.map((m) => (
+          <Card key={m.id} className={cx('p-4', m.status === 'success' && 'border-emerald-400/40')}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-display text-lg font-semibold">{m.name}</span>
+              <Badge tone="crit">+{m.points}</Badge>
+              <Badge tone={m.status === 'success' ? 'green' : m.status === 'fail' ? 'steel' : 'amber'}>{m.status === 'open' ? 'Open' : m.status === 'success' ? 'Accomplished' : 'Failed'}</Badge>
+              <div className="ml-auto flex gap-1.5">
+                <Button size="sm" icon={<Check className="h-3.5 w-3.5" />} disabled={m.status === 'success'} onClick={() => act('p.mission', { id: m.id, status: 'success' }, { success: `+${m.points} secret Grinch points` })}>Success</Button>
+                <Button size="sm" variant="secondary" icon={<X className="h-3.5 w-3.5" />} disabled={m.status === 'fail'} onClick={() => act('p.mission', { id: m.id, status: 'fail' })}>Failed</Button>
+                {m.status !== 'open' && <Button size="sm" variant="ghost" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => act('p.mission', { id: m.id, status: 'open' })} />}
               </div>
             </div>
+            <p className="mt-2 text-sm text-steel">{m.description}</p>
           </Card>
-        );
-      })}
-      <p className="text-xs text-steel">Powers never make a challenge impossible or change anyone’s answers. Double Trouble doubles one card; Santa’s Secret raises one minimum bid; False Trail sends one clue to the Grinch’s current team; Last Christmas shows a 60-second interruption; Christmas Mix-Up is physical (you approve it here).</p>
+        ))}
+
+      {edit && (
+        <div className="space-y-3">
+          {edit.map((m, i) => (
+            <Card key={i} className="space-y-2 p-4">
+              <div className="flex gap-2">
+                <input className="input !py-2 font-semibold" value={m.name} onChange={(e) => setEdit(edit.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                <input type="number" className="input !w-24 !py-2" value={m.points} onChange={(e) => setEdit(edit.map((x, j) => (j === i ? { ...x, points: Number(e.target.value) } : x)))} title="Points" />
+                <button className="p-2 text-steel hover:text-crit" onClick={() => setEdit(edit.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></button>
+              </div>
+              <textarea className="input min-h-[70px] text-sm" value={m.description} onChange={(e) => setEdit(edit.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)))} />
+            </Card>
+          ))}
+          <Button size="sm" variant="ghost" icon={<Plus className="h-4 w-4" />} onClick={() => setEdit([...edit, { id: '', name: 'New mission', description: '', points: 10, status: 'open' }])}>Add mission</Button>
+        </div>
+      )}
+      <p className="text-xs text-steel">Julie sees all missions on her secret page from the start. When you mark one, she gets a private note.</p>
     </div>
   );
 }

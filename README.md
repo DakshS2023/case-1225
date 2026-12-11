@@ -30,37 +30,35 @@ Open http://localhost:5173. Without Supabase settings the app runs in **rehearsa
 * Reset: Host → Settings → *Reset case to seed*.
 
 ```bash
-npm test          # 49 tests: game rules, team/credit scoring, Grinch secrecy, vote, upgrades
+npm test          # 46 tests: game rules, Group vs Grinch scoring, secrecy, vote, upgrades
 npm run build     # typecheck + production build
 ```
 
 ---
 
-## 2. The Grinch edition (v3)
+## 2. The Grinch edition (v4)
 
-A live Christmas take on *The Grinch*: real, physical games in teams; Julie is secretly the Grinch; everyone votes at the end. The app supports the games — it doesn't replace them.
+Everyone plays together; one guest (Julie) is secretly **the Grinch**, trying to make the group lose.
 
-**Guests (5 tabs):** Home (what's on now, your team, updates) · Game (instructions, timer, your team's controls) · Points (team leaderboard, your points, your credits) · Auction (secret bids) · Vote. Julie alone also gets a small key icon → her secret Grinch page.
+**Guests (4 tabs):** Home · Game · Score · Vote. Julie alone also has a 🔑 icon → her secret page (missions, secret points, handbook, replayable app guide).
 
-| # | Game | Type | What the app does |
-|---|---|---|---|
-| 1 | Operation: Christmas Chaos | Team (3 mini-challenges) | Host starts each challenge + timer, records each team's place and "completed", sets final placings, awards points |
-| 2 | Face Down | Whole group, real cards | Host taps each card; running total on TV; even **+**, odd **−**, J/Q/K **0**, Ace configurable, **over 50 → Grinch wins**; investigators win → +20 every team |
-| 3 | The Christmas Heist | Team escape room, 4 stages | Teams type stage answers (auto-checked if you set an answer, otherwise you verify), request hints (configurable point cost), race board on TV, finish order → placings |
-| 4 | The Christmas Auction | Individual | Host reveals an envelope; secret bids from credits; highest wins (ties: earliest or random); only the winner sees the contents and may share them |
-| 5 | The Final Mission | Whole group, 15 min | Memory → Logic → Final Code; answers auto-checked if configured; complete → +20 every team |
+| # | Game | What the app does |
+|---|---|---|
+| 1 | Silent Santa | Host picks the listener. Every other phone shows the current phrase (never the listener's, never the TV). Host taps Guessed / Missed. Group wins with ≥ target correct. |
+| 2 | 1–25 | Host taps "Next number" / "Clash!" (costs one of 4 chances, restarts at 1). Reaching 25 → group wins; no chances left → Grinch wins (automatic). |
+| 3 | Taboo | Host picks the describer; only their phone shows the card + forbidden words, with Got it / Skip / Oops buttons. Timer. Group wins with ≥ target words. |
+| 4 | The Memory Test | Host uploads picture A and B, then: show A (timed) → hide → show B on the TV. Host counts the changes found. Group wins with ≥ target. |
+| 5 | Face Down | Host taps each real card; running total on TV. Even +, odd −, J/Q/K 0, Ace configurable; over 50 → Grinch wins. |
 
-Then: **Final Vote** (secret; investigators win if ≥ 7 of 12 name the Grinch) and a **6-step Grand Reveal** on the TV (case closed → votes → the Grinch → her missions → team rankings → winners).
+**Scoring:** group wins a game → **+10 Group points**; Grinch wins → **+10 Grinch points** (public). Host can award **bonus Group points** for teamwork/sportsmanship (announced on TV). **Secret missions** give bonus Grinch points that stay hidden until the reveal. Every result can be decided by hand.
 
-**Two separate scores.** *Team points* (default 20/12/6, +5 for all Chaos mini-challenges, +20 each for Face Down / Final Mission wins) — credited to the members of a team at the time, so rotating teams is fair. *Auction credits* (50 to start, earned from placings) are pocket money; spending them never touches team points.
+**Missions (host → Grinch page):** The Phrase Infiltrator (+5), The Human Remote Control (+10), The Accidental Trendsetter (+10), The Forbidden Word (+15) — editable; mark success/fail.
 
-**The Grinch system** (host + Julie only): per game one secret mission (host activates, marks success/fail → 20 secret Grinch points each) and one special power the host offers and approves — Christmas Mix-Up (physical), Double Trouble (next card ×2), False Trail (one misleading clue to her team), Santa's Secret (raise one envelope's minimum), Last Christmas (60-second interruption on TV + phones). Powers never auto-fail a challenge or touch anyone's answers. Missions, powers and the Grinch score never appear in other players' data or on the TV before the reveal (covered by tests).
+**Finale:** secret vote (7+ correct = the Grinch is caught), then a 6-step TV reveal: case closed → votes → the Grinch → missions → final score (secret points included) → winner.
 
-**Your puzzles go in later.** Every game's instructions, challenge texts, Heist stages/answers/hints, auction envelopes, Final Mission questions/puzzle/code and timers are editable in Host → Games / Auction. Placeholders are marked “[Host: …]”.
+**Privacy checks (tests + bundle scan):** missions, phrases, Taboo cards and PINs are never in the website code; phrases/cards/missions never reach the wrong phone or the TV.
 
-**Host panel:** Tonight · Teams · Games · Auction · Grinch · Points · Finale · Settings (PINs, story, backup). Every result can be overridden by hand.
-
-AR “Discover” from v2 is still available but switched off by default (Host → Settings → Discover).
+**Host panel:** Tonight · Games · Grinch · Score · Finale · Settings (PINs view, story, backup).
 
 ---
 

@@ -34,7 +34,7 @@ import type {
   SabotageAction,
 } from './types.ts';
 import { GAME_KEYS } from './types.ts';
-import { partyDisplayView, partyPlayerView, type PartyDisplayView, type PartyPlayerView } from './party.ts';
+import { memoryAssetVisible, partyDisplayView, partyPlayerView, type PartyDisplayView, type PartyPlayerView } from './party.ts';
 
 export type { LeaderRow };
 
@@ -635,6 +635,7 @@ export function adminView(s: CaseState, now: number, presence: Record<string, nu
 /** May this actor download the given uploaded asset (evidence image / suspect photo)? */
 export function canAccessAsset(s: CaseState, role: 'admin' | 'player' | 'display', pid: string | undefined, assetId: string): boolean {
   if (role === 'admin') return true;
+  if (memoryAssetVisible(s, assetId)) return true; // Memory Test picture currently on screen
   if (s.suspects.some((x) => x.photoAssetId === assetId)) return true;
   if (role === 'display') return s.evidence.some((e) => e.imageAssetId === assetId && e.access === 'all' && e.status !== 'locked');
   return !!pid && s.evidence.some((e) => e.imageAssetId === assetId && evidenceVisibleTo(e, pid));

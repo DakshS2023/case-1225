@@ -1,7 +1,7 @@
-import { EyeOff, Fingerprint, KeyRound, PlayCircle, Zap } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, Circle, EyeOff, Fingerprint, KeyRound, PlayCircle, XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Sheet } from '../../components/ui';
+import { Button } from '../../components/ui';
 import { cx, time } from '../../lib/format';
 import { usePV } from './ctx';
 import GrinchHandbook from './GrinchHandbook';
@@ -12,11 +12,11 @@ export default function MoleTab() {
   const nav = useNavigate();
   const m = view.party.mole!;
   const [open, setOpen] = useState(false);
-  const [use, setUse] = useState<string | null>(null);
-  const [text, setText] = useState('');
-  const [env, setEnv] = useState('');
-  const power = m.powers.find((p) => p.key === use);
   const notes = view.messages.filter((x) => x.toPlayerId === view.me.id && x.from === 'UNKNOWN SENDER').sort((a, b) => b.at - a.at);
+  const unread = notes.filter((n) => !view.readIds.includes(n.id)).map((n) => n.id);
+  useEffect(() => {
+    if (open && unread.length) void act('msg.read', { ids: unread }, { silent: true });
+  }, [open, unread.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!open)
     return (
@@ -37,37 +37,36 @@ export default function MoleTab() {
         </div>
         <Button size="sm" variant="secondary" icon={<EyeOff className="h-4 w-4" />} onClick={() => nav('/app', { replace: true })}>Hide</Button>
       </div>
-      <div className="paper flex items-center justify-between p-4">
-        <div>
-          <div className="label">Secret Grinch points</div>
-          <div className="font-display text-4xl font-semibold">{m.score}</div>
-        </div>
-        <p className="max-w-[55%] text-right text-xs text-pine/70">+{m.pointsPerMission} for each successful mission. Nobody sees this until the reveal.</p>
-      </div>
-      <GrinchHandbook threshold={view.party.vote.threshold} perMission={m.pointsPerMission} />
-      <Button variant="secondary" className="w-full" icon={<PlayCircle className="h-4 w-4" />} onClick={() => window.dispatchEvent(new Event('case1225:replay-tour'))}>Replay my app guide</Button>
-      <div className="label pt-2">Your missions and powers, game by game</div>
 
-      {m.missions.map((mi) => {
-        const pw = m.powers.find((p) => p.key === mi.key)!;
-        return (
-          <div key={mi.key} className={cx('card p-4', mi.status === 'active' && 'border-crit/60')}>
-            <div className="flex items-center justify-between">
-              <div className="font-display text-lg font-semibold">{mi.game}</div>
-              <Badge tone={mi.status === 'active' ? 'crit' : mi.status === 'success' ? 'green' : 'steel'}>{mi.status === 'hidden' ? 'Not yet' : mi.status === 'active' ? 'Mission active' : mi.status === 'success' ? 'Accomplished' : 'Failed'}</Badge>
-            </div>
-            {mi.text && <p className="mt-2 text-sm text-paper/90">{mi.text}</p>}
-            <div className="mt-3 flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
-              <Zap className={cx('h-4 w-4', pw.state === 'available' ? 'text-amber' : 'text-steel')} />
-              <div className="flex-1">
-                <div className="text-sm font-semibold">{pw.name}</div>
-                <div className="text-xs text-steel">{pw.state === 'off' ? 'Locked for now' : pw.state === 'available' ? pw.description : pw.state === 'requested' ? 'Waiting for the host…' : pw.state === 'used' ? 'Used' : 'Held back by the host'}</div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="paper p-4">
+          <div className="label">Your Grinch points</div>
+          <div className="font-display text-4xl font-semibold">{m.totalPoints}</div>
+          <div className="text-[11px] text-pine/60">games won + missions</div>
+        </div>
+        <div className="paper p-4">
+          <div className="label">Secret mission points</div>
+          <div className="font-display text-4xl font-semibold">{m.secretPoints}</div>
+          <div className="text-[11px] text-pine/60">nobody sees these yet</div>
+        </div>
+      </div>
+
+      <div className="label pt-1">Your secret missions</div>
+      {m.missions.map((mi) => (
+        <div key={mi.id} className={cx('card p-4', mi.status === 'success' && 'border-emerald-400/40', mi.status === 'fail' && 'opacity-60')}>
+          <div className="flex items-start gap-3">
+            {mi.status === 'success' ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" /> : mi.status === 'fail' ? <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-crit" /> : <Circle className="mt-0.5 h-5 w-5 shrink-0 text-steel" />}
+            <div className="flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display text-lg font-semibold">{mi.name}</span>
+                <span className="rounded-full bg-crit/20 px-2.5 py-0.5 text-xs font-semibold text-[#f0a0a8]">+{mi.points}</span>
               </div>
-              {pw.state === 'available' && <Button size="sm" variant="danger" onClick={() => { setUse(pw.key); setText(''); setEnv(''); }}>Use</Button>}
+              <p className="mt-1 text-sm text-paper/90">{mi.description}</p>
+              <div className="mt-1 text-[11px] uppercase tracking-wider text-steel">{mi.status === 'success' ? 'Accomplished' : mi.status === 'fail' ? 'Failed' : 'Open — the host will judge it'}</div>
             </div>
           </div>
-        );
-      })}
+        </div>
+      ))}
 
       {notes.length > 0 && (
         <div>
@@ -80,25 +79,8 @@ export default function MoleTab() {
         </div>
       )}
 
-      <Sheet open={!!power} onClose={() => setUse(null)} title={<span className="font-display">{power?.name}</span>}>
-        {power && (
-          <div className="space-y-4">
-            <p className="text-sm text-steel">{power.description}</p>
-            {power.key === 'auction' && (
-              <select className="input" value={env} onChange={(e) => setEnv(e.target.value)}>
-                <option value="">Choose an envelope…</option>
-                {view.party.games.auction.envelopes.filter((e) => e.status === 'sealed' || e.status === 'open').map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
-              </select>
-            )}
-            {(power.key === 'heist' || power.key === 'final' || power.key === 'chaos') && (
-              <textarea className="input min-h-[90px]" value={text} onChange={(e) => setText(e.target.value)} placeholder={power.key === 'heist' ? 'Write the misleading clue' : power.key === 'final' ? 'Your interruption (optional)' : 'What does your Mix-Up card say? (optional)'} />
-            )}
-            <Button variant="danger" size="lg" className="w-full" disabled={(power.key === 'auction' && !env) || (power.key === 'heist' && !text.trim())} onClick={async () => { await act('p.mole.use', { key: power.key, text, envelopeId: env || undefined }, { success: 'Sent to the host for approval' }); setUse(null); }}>
-              Ask the host to approve
-            </Button>
-          </div>
-        )}
-      </Sheet>
+      <GrinchHandbook threshold={view.party.vote.threshold} />
+      <Button variant="secondary" className="w-full" icon={<PlayCircle className="h-4 w-4" />} onClick={() => window.dispatchEvent(new Event('case1225:replay-tour'))}>Replay my app guide</Button>
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Gamepad2, Home as HomeIcon, Trophy, Users, Vote, Wallet } from 'lucide-react';
+import { Gamepad2, Home as HomeIcon, Trophy, Users, Vote } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Ornament } from '../../components/Decor';
 import { Button } from '../../components/ui';
 import { cx } from '../../lib/format';
 
-const KEY = (pid: string) => `case1225.onboarded.v3.${pid}`;
+const KEY = (pid: string) => `case1225.onboarded.v4.${pid}`;
 export function hasOnboarded(pid: string) {
   try {
     return localStorage.getItem(KEY(pid)) === '1';
@@ -23,11 +23,11 @@ export function setOnboarded(pid: string, v: boolean) {
 }
 
 const SLIDES: { icon: ReactNode; title: string; text: string }[] = [
-  { icon: <Ornament className="h-14 w-14" />, title: 'There is a Grinch among us', text: 'One guest is secretly working against everyone tonight. Play five games, watch closely, and vote for the Grinch at the end. If 7 or more of you get it right, the investigators win.' },
-  { icon: <Users className="h-10 w-10" />, title: 'You play in a team', text: 'For team games you’re in one of three teams of four. Teams may change between games — Home always shows your current team.' },
-  { icon: <Gamepad2 className="h-10 w-10" />, title: 'The games are real', text: 'Cards, boxes, envelopes, towers. Your phone just shows the instructions, the timer and the results — so put it down and play.' },
-  { icon: <Trophy className="h-10 w-10" />, title: 'Points vs credits', text: 'Team points decide the winning team. Credits are your own pocket money for the Christmas Auction. Spending credits never costs your team points.' },
-  { icon: <Vote className="h-10 w-10" />, title: 'Five buttons, that’s all', text: 'Home · Game · Points · Auction · Vote. That’s everything you need tonight.' },
+  { icon: <Ornament className="h-14 w-14" />, title: 'There’s a Grinch among us', text: 'Tonight everyone plays five games together. Win them as a group — but one of you is secretly the Grinch, trying to make the group lose. Vote for them at the end: 7 or more correct votes and the Grinch is caught.' },
+  { icon: <Users className="h-10 w-10" />, title: 'Group vs Grinch', text: 'Every game the group wins gives +10 Group points. Every game the group loses gives the Grinch +10. Great teamwork can earn bonus Group points.' },
+  { icon: <Gamepad2 className="h-10 w-10" />, title: 'The games are real', text: 'Silent Santa, 1–25, Taboo, The Memory Test and Face Down. Your phone shows the rules and, sometimes, a phrase or a card just for you — so keep your screen to yourself.' },
+  { icon: <Trophy className="h-10 w-10" />, title: 'Watch everyone', text: 'Someone keeps getting it “wrong”? Someone saying odd things? Make a mental note. You’ll need it for the final vote.' },
+  { icon: <Vote className="h-10 w-10" />, title: 'Four buttons, that’s all', text: 'Home · Game · Score · Vote. That’s everything you need tonight.' },
 ];
 
 export function Onboarding({ name, onDone }: { name: string; onDone: () => void }) {
@@ -49,7 +49,7 @@ export function Onboarding({ name, onDone }: { name: string; onDone: () => void 
             <p className="mt-3 text-[15px] leading-relaxed text-pine/80">{s.text}</p>
             {i === 4 && (
               <div className="mt-4 flex justify-center gap-4 text-berry">
-                <HomeIcon className="h-5 w-5" /> <Gamepad2 className="h-5 w-5" /> <Trophy className="h-5 w-5" /> <Wallet className="h-5 w-5" /> <Vote className="h-5 w-5" />
+                <HomeIcon className="h-5 w-5" /> <Gamepad2 className="h-5 w-5" /> <Trophy className="h-5 w-5" /> <Vote className="h-5 w-5" />
               </div>
             )}
           </motion.div>

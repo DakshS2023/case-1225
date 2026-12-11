@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Gamepad2, Home as HomeIcon, KeyRound, LogOut, Radio, Trophy, Vote, Wallet } from 'lucide-react';
+import { Gamepad2, Home as HomeIcon, KeyRound, LogOut, Radio, Trophy, Vote } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Snow } from '../../components/Decor';
@@ -8,13 +8,12 @@ import { cx } from '../../lib/format';
 import { useSession } from '../../state/session';
 import { ViewProvider } from '../../state/view';
 import ArScanner from './ArScanner';
-import AuctionTab from './AuctionTab';
 import { usePV } from './ctx';
 import DiscoverPage from './Discover';
 import GameTab from './GameTab';
 import Home from './Home';
 import MoleTab from './MoleTab';
-import PointsTab from './PointsTab';
+import ScoreTab from './ScoreTab';
 import { GrinchTour, hasSeenGrinchTour, setSeenGrinchTour } from './GrinchTour';
 import PhonesDown from './PhonesDown';
 import { hasOnboarded, Onboarding, setOnboarded } from './Tutorials';
@@ -89,16 +88,14 @@ function Shell() {
 
   const unread = view.messages.filter((m) => !view.readIds.includes(m.id)).length;
   const liveGame = party.current && party.games[party.current].status === 'live';
-  const auctionOpen = party.games.auction.envelopes.some((e) => e.status === 'open');
   const tabs: { to: string; label: string; icon: ReactNode; badge?: number; dot?: boolean }[] = [
     { to: '/app', label: 'Home', icon: <HomeIcon className="h-[22px] w-[22px]" />, badge: unread },
     { to: '/app/game', label: 'Game', icon: <Gamepad2 className="h-[22px] w-[22px]" />, dot: !!liveGame },
-    { to: '/app/points', label: 'Points', icon: <Trophy className="h-[22px] w-[22px]" /> },
-    { to: '/app/auction', label: 'Auction', icon: <Wallet className="h-[22px] w-[22px]" />, dot: auctionOpen },
+    { to: '/app/score', label: 'Score', icon: <Trophy className="h-[22px] w-[22px]" /> },
     { to: '/app/vote', label: 'Vote', icon: <Vote className="h-[22px] w-[22px]" />, dot: party.vote.status === 'open' && !party.vote.mine },
   ];
-  const myTeam = party.teams.find((t) => t.id === party.myTeamId);
-  const moleAlert = party.mole?.powers.some((p) => p.state === 'available') || party.mole?.missions.some((m) => m.status === 'active');
+  // Red dot on the Grinch's key: an unread private note (e.g. a mission was marked).
+  const moleAlert = !!party.mole && view.messages.some((m) => m.from === 'UNKNOWN SENDER' && !view.readIds.includes(m.id));
 
   return (
     <div className="night relative min-h-[100dvh]">
@@ -114,12 +111,6 @@ function Shell() {
                 {moleAlert && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-crit" />}
               </button>
             )}
-            {myTeam && (
-              <span className="flex items-center gap-1.5 rounded-full border border-line bg-navy/70 px-3 py-1.5 text-xs font-semibold">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: myTeam.color }} />
-                {myTeam.name.replace('Team ', '')}
-              </span>
-            )}
             <button
               onClick={async () => {
                 await logout();
@@ -134,9 +125,6 @@ function Shell() {
         </div>
         <div className="h-px bg-gradient-to-r from-transparent via-signal/40 to-transparent" />
         {view.event.status === 'paused' && <div className="bg-berry py-1 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-cream">Short pause — back soon</div>}
-        {party.games.final.interruption && party.games.final.interruption.endsAt > Date.now() && (
-          <div className="bg-crit px-4 py-1.5 text-center text-[13px] font-semibold text-cream">Interruption: {party.games.final.interruption.text}</div>
-        )}
       </header>
 
       <AnimatePresence>
@@ -164,8 +152,8 @@ function Shell() {
               <Route index element={<Home />} />
               <Route path="game" element={<GameTab />} />
               <Route path="game/:key" element={<GameTab />} />
-              <Route path="points" element={<PointsTab />} />
-              <Route path="auction" element={<AuctionTab />} />
+              <Route path="score" element={<ScoreTab />} />
+              <Route path="points" element={<Navigate to="/app/score" replace />} />
               <Route path="vote" element={<VoteTab />} />
               <Route path="secret" element={party.mole ? <MoleTab /> : <Navigate to="/app" replace />} />
               <Route path="discover" element={<DiscoverPage />} />
@@ -177,7 +165,7 @@ function Shell() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-signal/25 bg-ink/90 backdrop-blur-md safe-bottom">
-        <div className="mx-auto grid max-w-xl grid-cols-5">
+        <div className="mx-auto grid max-w-xl grid-cols-4">
           {tabs.map((t) => (
             <NavLink key={t.to} to={t.to} end={t.to === '/app'} className={({ isActive }) => cx('relative flex flex-col items-center gap-1 pb-2.5 pt-3 text-[11px] font-medium transition', isActive ? 'text-signal' : 'text-steel hover:text-paper')}>
               {({ isActive }) => (

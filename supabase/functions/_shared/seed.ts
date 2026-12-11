@@ -37,7 +37,7 @@ export function applyFixedPins(doc: CaseState): CaseState {
   doc.auth.pins = { ...FIXED_PINS };
   return doc;
 }
-import type { CaseState, EnvelopeKind, EvidenceItem, PartyState, Stage, SuspectProfile } from './engine/types.ts';
+import type { CaseState, EvidenceItem, PartyState, Stage, SuspectProfile } from './engine/types.ts';
 
 const PLAYERS: [string, string][] = [
   ['yashmin', 'Yashmin'],
@@ -206,17 +206,17 @@ const FRAGMENT_EVIDENCE: EvidenceItem[] = FRAGMENTS.map(([pid, title, body], i) 
 
 const STAGES: Stage[] = (
   [
-    ['Christmas Reception', 'social', null, '19:00', 30, 'WELCOME TO WINTERGATE HALL', 'Find your name on the place cards. Log in with your PIN.', 'Have a drink, say hello and log in. Check Home to see your team.'],
-    ['The Briefing', 'briefing', null, '19:30', 10, 'THERE IS A GRINCH AMONG US', 'One of the twelve guests is secretly working against everyone.', 'Listen to the briefing. Watch everyone closely tonight.'],
-    ['Operation: Christmas Chaos', 'game', 'chaos', '19:40', 35, 'OPERATION: CHRISTMAS CHAOS', 'Three teams. Three challenges.', 'Play Christmas Chaos with your team.'],
-    ['Christmas Banquet', 'break', null, '20:15', 45, 'THE CHRISTMAS BANQUET', 'Enjoy dinner. Keep your eyes open.', 'Eat, drink — and notice who is acting strangely.'],
-    ['Face Down', 'game', 'facedown', '21:00', 20, 'FACE DOWN', 'Everyone to the card table. Keep the total at 50 or below.', 'Play Face Down together. Over 50 and the Grinch wins.'],
-    ['The Christmas Heist', 'game', 'heist', '21:20', 30, 'THE CHRISTMAS HEIST', 'Each team has a locked box. Break in first.', 'Crack the four stages of the Heist with your team.'],
-    ['Christmas Intermission', 'break', null, '21:50', 25, 'CHRISTMAS INTERMISSION', 'Dessert is served.', 'Relax. Compare notes. Who would you trust?'],
-    ['The Christmas Auction', 'game', 'auction', '22:15', 25, 'THE CHRISTMAS AUCTION', 'Sealed envelopes. Secret bids.', 'Bid your credits on mystery envelopes. Credits never affect team points.'],
-    ['The Final Mission', 'game', 'final', '22:40', 20, 'THE FINAL MISSION', 'All twelve of you. Fifteen minutes.', 'Work together to complete the Final Mission.'],
-    ['The Final Vote', 'finale', null, '23:00', 15, 'WHO IS THE GRINCH?', 'Cast your secret vote.', 'Vote for the person you believe is the Grinch.'],
-    ['The Grand Reveal', 'finale', null, '23:15', 25, 'THE GRAND REVEAL', 'The truth is about to come out.', 'Watch the big screen.'],
+    ['Christmas Reception', 'social', null, '19:00', 30, 'WELCOME TO WINTERGATE HALL', 'Find your name, log in with your PIN.', 'Have a drink, say hello and log in.'],
+    ['The Briefing', 'briefing', null, '19:30', 10, 'THERE IS A GRINCH AMONG US', 'Everyone plays together — but one of you is secretly working against the group.', 'Listen to the briefing. Watch everyone closely tonight.'],
+    ['Silent Santa', 'game', 'silent', '19:40', 20, 'SILENT SANTA', 'Read my lips…', 'Play Silent Santa together.'],
+    ['Christmas Banquet', 'break', null, '20:00', 45, 'THE CHRISTMAS BANQUET', 'Enjoy dinner.', 'Eat, drink — and notice who is acting strangely.'],
+    ['1–25', 'game', 'count', '20:45', 15, '1 – 25', 'Count to 25 together. Never speak at the same time.', 'Count from 1 to 25 together.'],
+    ['Taboo', 'game', 'taboo', '21:00', 20, 'TABOO', 'Describe it — without the forbidden words.', 'Play Taboo together.'],
+    ['Christmas Intermission', 'break', null, '21:20', 25, 'CHRISTMAS INTERMISSION', 'Dessert is served.', 'Relax. Who do you trust?'],
+    ['The Memory Test', 'game', 'memory', '21:45', 15, 'THE MEMORY TEST', 'Look closely at the ornaments.', 'Watch the TV and spot what changed.'],
+    ['Face Down', 'game', 'facedown', '22:00', 20, 'FACE DOWN', 'Everyone to the card table. Stay at 50 or below.', 'Play Face Down together.'],
+    ['The Final Vote', 'finale', null, '22:20', 15, 'WHO IS THE GRINCH?', 'Cast your secret vote.', 'Vote for the person you believe is the Grinch.'],
+    ['The Grand Reveal', 'finale', null, '22:35', 25, 'THE GRAND REVEAL', 'The truth is about to come out.', 'Watch the big screen.'],
   ] as const
 ).map(([title, kind, party, plannedStart, durationMin, tvHeadline, tvSub, mission], i) => ({
   id: `stg-${String(i + 1).padStart(2, '0')}`,
@@ -231,100 +231,112 @@ const STAGES: Stage[] = (
   mission,
 }));
 
-const TODO = '[Host: add the details in Host → Games before the party.]';
+const PHRASES = [
+  'Merry Christmas everyone',
+  'Pass me the mince pies',
+  'Santa is stuck in the chimney',
+  'I love wrapping presents',
+  'The turkey is in the oven',
+  'Let it snow, let it snow',
+  'Who ate all the chocolate?',
+  'Rudolph has a red nose',
+  'Jingle bells all the way',
+  'Under the mistletoe',
+];
+const TABOO: [string, string[]][] = [
+  ['Snowman', ['snow', 'carrot', 'frosty', 'build', 'cold']],
+  ['Reindeer', ['Rudolph', 'Santa', 'antlers', 'sleigh', 'deer']],
+  ['Mistletoe', ['kiss', 'hang', 'plant', 'door', 'berries']],
+  ['Chimney', ['Santa', 'fireplace', 'smoke', 'roof', 'brick']],
+  ['Stocking', ['sock', 'hang', 'fireplace', 'presents', 'fill']],
+  ['Eggnog', ['drink', 'egg', 'milk', 'cream', 'cinnamon']],
+  ['Elf', ['Santa', 'helper', 'workshop', 'pointy', 'ears']],
+  ['Advent calendar', ['door', 'chocolate', 'December', 'count', 'window']],
+  ['Christmas cracker', ['pull', 'bang', 'hat', 'joke', 'paper']],
+  ['Tinsel', ['tree', 'shiny', 'silver', 'decoration', 'sparkly']],
+  ['Sleigh', ['Santa', 'reindeer', 'snow', 'ride', 'bells']],
+  ['Gingerbread', ['biscuit', 'cookie', 'man', 'house', 'spice']],
+  ['Carol', ['sing', 'song', 'choir', 'door', 'music']],
+  ['Wrapping paper', ['present', 'gift', 'tape', 'scissors', 'paper']],
+  ['North Pole', ['Santa', 'north', 'pole', 'cold', 'Arctic']],
+];
 
 export function seedParty(): PartyState {
-  const pb = { status: 'upcoming' as const, startedAt: null, endsAt: null, pausedRemainingMs: null, awarded: false };
-  const teams = [
-    { id: 'holly', name: 'Team Holly', color: '#C8505E', members: ['yashmin', 'raj', 'karen', 'sujo'] },
-    { id: 'ivy', name: 'Team Ivy', color: '#5FA77E', members: ['geri', 'julie', 'xinhao', 'serena'] },
-    { id: 'mistletoe', name: 'Team Mistletoe', color: '#DDBF7E', members: ['jackie', 'jeremy', 'sagana', 'vikas'] },
-  ];
-  const placings = Object.fromEntries(teams.map((t) => [t.id, null]));
-  const envelope = (label: string, kind: EnvelopeKind) => ({ id: `env-${label.slice(-1).toLowerCase()}`, label, description: 'A sealed envelope. ' + TODO, contents: 'Contents not written yet. ' + TODO, kind, startingBid: 10, minIncrement: 5, boost: 0, status: 'sealed' as const, bids: {}, winnerId: null, price: 0, shared: false, endsAt: null, pausedRemainingMs: null });
+  const pb = { status: 'upcoming' as const, startedAt: null, endsAt: null, pausedRemainingMs: null, outcome: null };
   return {
+    v: 4,
     current: null,
-    teams,
     games: {
-      chaos: {
+      silent: {
         ...pb,
-        placings: { ...placings },
         timerSec: 0,
-        instructions: 'Three physical challenges, one after another. Every team plays at the same time. The host times each challenge and records the results.',
-        current: null,
-        challenges: [
-          { id: 'tower', name: 'Present Tower', instructions: 'Build the tallest freestanding tower using only the materials supplied. It must stand on its own when time is up. ' + TODO, timerSec: 300, status: 'ready', endsAt: null, pausedRemainingMs: null, results: {} },
-          { id: 'delivery', name: "Santa's Delivery", instructions: 'Move the objects across the room following the restrictions on your card. ' + TODO, timerSec: 300, status: 'ready', endsAt: null, pausedRemainingMs: null, results: {} },
-          { id: 'memory', name: 'Christmas Memory', instructions: 'Study the tray. When it is covered, work out what has changed. ' + TODO, timerSec: 240, status: 'ready', endsAt: null, pausedRemainingMs: null, results: {} },
-        ],
+        instructions: 'One player wears headphones with music playing. Everyone else takes turns saying the phrase shown on their phone. The listener has to lip-read and guess what is being said.',
+        phrases: PHRASES.map((text, i) => ({ id: `ph${i + 1}`, text })),
+        listenerId: null,
+        index: 0,
+        results: {},
+        target: 5,
       },
-      facedown: { ...pb, placings: {}, timerSec: 0, instructions: 'Everyone plays together with a real deck. Cards are drawn and placed face down, then turned over one by one.\nEven cards ADD their value. Odd cards SUBTRACT their value. J, Q and K count as zero.\nOver 50 at the end: the Grinch wins. 50 or below: the investigators win.', aceMode: 'unset', aceCustom: 1, startingTotal: 0, threshold: 50, cards: [], doubleNext: false, outcome: null },
-      heist: {
+      count: {
         ...pb,
-        placings: { ...placings },
-        timerSec: 1800,
-        instructions: 'Each team has a locked box, sealed envelopes and cipher sheets. Open envelope 1 to begin. Finish each stage before opening the next envelope. Hints cost points.',
-        hintCost: 3,
-        progress: {},
-        stages: [
-          { id: 'h1', title: 'Stage 1 — The Christmas Riddle', instructions: 'Open envelope 1. ' + TODO, answer: '', hints: [] },
-          { id: 'h2', title: 'Stage 2 — The Cipher', instructions: 'Open envelope 2. ' + TODO, answer: '', hints: [] },
-          { id: 'h3', title: 'Stage 3 — The Missing Object', instructions: 'Open envelope 3. ' + TODO, answer: '', hints: [] },
-          { id: 'h4', title: 'Stage 4 — Unlock the Box', instructions: 'Combine your answers to open the box. ' + TODO, answer: '', hints: [] },
-        ],
+        timerSec: 0,
+        instructions: 'Count from 1 to 25 together — one person says each number, in any order, with no signals. If two people speak at the same time you lose one of your four chances and start again from 1. Reach 25 before you run out of chances.',
+        goal: 25,
+        maxChances: 4,
+        count: 0,
+        chances: 4,
+        log: [],
       },
-      auction: {
+      taboo: {
         ...pb,
-        placings: {},
-        timerSec: 60,
-        instructions: 'The host reveals one sealed envelope at a time. Submit a secret bid with your credits. The highest bid wins and only the winner sees what is inside — then decides whether to share it. Credits never change your team’s points.',
-        tieBreak: 'earliest',
-        santaBoost: 10,
-        envelopes: [envelope('Envelope A', 'mole_clue'), envelope('Envelope B', 'incident'), envelope('Envelope C', 'red_herring'), envelope('Envelope D', 'advantage'), envelope('Envelope E', 'bonus'), envelope('Envelope F', 'joke')],
+        timerSec: 180,
+        instructions: 'The describer sees a word on their phone and describes it without using any of the forbidden words. Everyone else guesses. Get as many as you can before time runs out.',
+        cards: TABOO.map(([word, forbidden], i) => ({ id: `tb${i + 1}`, word, forbidden })),
+        describerId: null,
+        index: 0,
+        results: {},
+        target: 6,
       },
-      final: {
+      memory: {
         ...pb,
-        placings: {},
-        timerSec: 900,
-        instructions: 'All twelve of you, fifteen minutes, three stages: Memory, Logic, and the Final Code that opens the lock.',
-        memory: [],
-        logic: { text: '', answer: '' },
-        code: { text: '', answer: '' },
-        stages: { memory: { done: false, submissions: [] }, logic: { done: false, submissions: [] }, code: { done: false, submissions: [] } },
-        outcome: null,
-        interruptionText: 'For the next 60 seconds, nobody may speak — gestures only!',
-        interruption: null,
+        timerSec: 120,
+        instructions: 'Study the picture of Christmas ornaments on the TV. It will disappear. When the next picture appears, work out which ornaments were changed, added or removed.',
+        imageA: null,
+        imageB: null,
+        phase: 'ready',
+        showSec: 30,
+        answer: '',
+        totalChanges: 5,
+        found: 0,
+        target: 4,
+      },
+      facedown: {
+        ...pb,
+        timerSec: 0,
+        instructions: 'Everyone plays together with a real deck. Cards are drawn and placed face down, then turned over one by one.\nEven cards ADD their value. Odd cards SUBTRACT their value. J, Q and K count as zero.\nOver 50 at the end: the Grinch wins. 50 or below: the group wins.',
+        aceMode: 'unset',
+        aceCustom: 1,
+        startingTotal: 0,
+        threshold: 50,
+        cards: [],
+        doubleNext: false,
       },
     },
-    scoring: { first: 20, second: 12, third: 6, allChallengesBonus: 5, facedownWin: 20, finalWin: 20 },
-    credits: { starting: 50, first: 20, second: 15, third: 10, facedownWin: 10, finalWin: 0 },
-    teamPoints: [],
-    creditLog: [],
-    mole: {
-      pointsPerMission: 20,
-      adjustment: 0,
-      missions: {
-        chaos: { text: 'Talk your team into an inefficient strategy — or make sure they forget one object.', status: 'hidden' },
-        facedown: { text: 'Persuade the group to take unnecessary risks, so the total ends up over 50.', status: 'hidden' },
-        heist: { text: 'Lead your team towards a wrong answer for at least one stage.', status: 'hidden' },
-        auction: { text: 'Win an envelope containing a genuine clue about the Grinch — and keep it quiet.', status: 'hidden' },
-        final: { text: 'Delay the group long enough that the Final Mission fails.', status: 'hidden' },
-      },
-      powers: {
-        chaos: { name: 'Christmas Mix-Up', description: 'Slip one misleading instruction card into your team’s challenge (host-approved).', state: 'off', request: null, usedAt: null },
-        facedown: { name: 'Double Trouble', description: 'Secretly double the value of the next card turned over. Once per game.', state: 'off', request: null, usedAt: null },
-        heist: { name: 'False Trail', description: 'Plant one misleading clue that reaches your team as if it were real. Once per game.', state: 'off', request: null, usedAt: null },
-        auction: { name: "Santa's Secret", description: 'Secretly raise the minimum bid on one envelope. Once per auction.', state: 'off', request: null, usedAt: null },
-        final: { name: 'Last Christmas', description: 'Trigger a 60-second interruption — an extra puzzle or a temporary rule. Once per game.', state: 'off', request: null, usedAt: null },
-      },
-    },
+    scoring: { groupWin: 10, grinchWin: 10 },
+    ledger: [],
+    missions: [
+      { id: 'ms1', name: 'The Phrase Infiltrator', points: 5, status: 'open', description: 'Secretly work the phrase “That’s actually quite suspicious” into conversation 5 times during a game. It must sound natural.' },
+      { id: 'ms2', name: 'The Human Remote Control', points: 10, status: 'open', description: 'Get three different people to stand up, sit down or change seats because of something you casually suggest. You cannot directly order them.' },
+      { id: 'ms3', name: 'The Accidental Trendsetter', points: 10, status: 'open', description: 'Start a completely random gesture (such as tapping your head twice). Get at least three other people to copy it without explaining why.' },
+      { id: 'ms4', name: 'The Forbidden Word', points: 15, status: 'open', description: 'Secretly get someone else to say the word “Grinch” during a challenge without saying it yourself or directly asking them to.' },
+    ],
     vote: { status: 'closed', ballots: {}, threshold: 7 },
   };
 }
 
 /** Upgrade older saved data (v1/v2) to the v3 Grinch party format, keeping players, PINs and messages. */
 export function upgradeDoc(doc: CaseState): CaseState {
-  if (doc.party) return doc;
+  if (doc.party && (doc.party as { v?: number }).v === 4) return doc;
   const seed = createSeedState();
   doc.party = seed.party;
   doc.stages = seed.stages;
@@ -352,9 +364,9 @@ export function createSeedState(): CaseState {
         'Julie brought the snowflake mug set (one mug missing). Julie wore a jingle-bell bracelet, and the witness heard bells at the tray while Raj played on. Julie\'s conservatory photos stop exactly during the blackout, and the conservatory is the only room with direct access to the bar. The noctiline vial was hidden in the conservatory planter. Namrata\'s notebook names the motive: the forged Star.',
       keyEvidenceIds: ['ev-004', 'ev-008', 'ev-012', 'ev-013', 'ev-014', 'ev-016'],
       briefing:
-        'Christmas Eve at Wintergate Hall. Namrata has been found in the library — and one of the twelve guests is the Grinch, quietly working against everyone all evening. Compete for your team in five games, watch closely, and vote for the Grinch at the end. If at least 7 of you name the Grinch correctly, the investigators win.',
+        'Christmas Eve at Wintergate Hall. Everyone plays five games together for Group points — but one of the twelve guests is secretly the Grinch, trying to make the group lose. Every game the Grinch wins earns Grinch points. Watch closely, and vote for the Grinch at the end: if 7 or more of you name them, the Grinch is caught.',
       murdererBrief:
-        'You are the Grinch. Nobody else knows. Play every game normally — no acting needed. In each game you get one secret mission and one special power; the host decides when powers can be used. Each successful mission earns you 20 secret Grinch points. If fewer than 7 people guess it was you, you win.',
+        'You are the Grinch. Nobody else knows. Join in with every game — but quietly help the group lose: every game the group loses gives you Grinch points. You also have four secret missions worth bonus points. If fewer than 7 people vote for you at the end, you get away with it.',
       revealed: false,
       revealedAt: null,
     },

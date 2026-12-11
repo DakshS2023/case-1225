@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Clock, Compass, Gamepad2, Radio, Wallet } from 'lucide-react';
+import { ArrowRight, Clock, Gamepad2, Radio } from 'lucide-react';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Candle, Divider, Holly } from '../../components/Decor';
@@ -15,10 +15,8 @@ export default function Home() {
   const next = view.stages[view.event.stageIndex + 1];
   const current = party.current ? party.games[party.current] : null;
   const timerOn = view.timer.endsAt || view.timer.pausedRemainingMs !== null;
-  const myTeam = party.teams.find((t) => t.id === party.myTeamId);
-  const updates = [...view.messages].sort((a, b) => b.at - a.at).slice(0, 5);
-  const unread = view.messages.filter((m) => !view.readIds.includes(m.id)).map((m) => m.id);
-  const lead = party.standings[0];
+  const updates = [...view.messages].filter((m) => m.from !== 'UNKNOWN SENDER').sort((a, b) => b.at - a.at).slice(0, 5);
+  const unread = view.messages.filter((m) => !view.readIds.includes(m.id) && m.from !== 'UNKNOWN SENDER').map((m) => m.id);
 
   useEffect(() => {
     if (unread.length) void act('msg.read', { ids: unread }, { silent: true });
@@ -57,7 +55,7 @@ export default function Home() {
           </div>
         )}
         {current && current.status === 'live' && (
-          <Button size="lg" className="mt-4 w-full" icon={current.key === 'auction' ? <Wallet className="h-5 w-5" /> : <Gamepad2 className="h-5 w-5" />} onClick={() => nav(current.key === 'auction' ? '/app/auction' : '/app/game')}>
+          <Button size="lg" className="mt-4 w-full" icon={<Gamepad2 className="h-5 w-5" />} onClick={() => nav('/app/game')}>
             {current.title}
           </Button>
         )}
@@ -67,41 +65,16 @@ export default function Home() {
         {next && <div className="mt-4 border-t border-[#e2d2ac] pt-3 text-sm text-pine/60">Up next: <b className="text-pine/80">{next.title}</b></div>}
       </div>
 
-      {myTeam ? (
-        <div className="card p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full" style={{ background: myTeam.color }} />
-              <span className="font-display text-lg font-semibold">{myTeam.name}</span>
-            </div>
-            <span className="text-xs text-steel">your team for team games</span>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {myTeam.members.map((m) => (
-              <span key={m.id} className={cx('rounded-full border px-3 py-1 text-sm', m.id === view.me.id ? 'border-signal text-signal' : 'border-line')}>{m.name}</span>
-            ))}
-          </div>
+      <button onClick={() => nav('/app/score')} className="card grid w-full grid-cols-2 divide-x divide-line/60 p-0 text-center">
+        <div className="p-4">
+          <div className="label">Group</div>
+          <div className="font-display text-3xl font-semibold text-[#9fd0a8]">{party.score.group}</div>
         </div>
-      ) : (
-        <div className="card p-4 text-sm text-steel">You’re not in a team yet — the host will assign one.</div>
-      )}
-
-      {lead && lead.points > 0 && (
-        <button onClick={() => nav('/app/points')} className="card flex w-full items-center gap-3 p-4 text-left">
-          <span className="text-sm text-steel">Leading:</span>
-          <span className="h-2.5 w-2.5 rounded-full" style={{ background: lead.color }} />
-          <span className="flex-1 font-display text-lg font-semibold">{lead.name}</span>
-          <span className="font-semibold tabular-nums text-signal">{lead.points} pts</span>
-        </button>
-      )}
-
-      {view.ar.enabled && (
-        <button onClick={() => nav('/app/discover')} className="card flex w-full items-center gap-3 p-4 text-left">
-          <Compass className="h-5 w-5 text-signal" />
-          <span className="flex-1">Hidden surprises around the room</span>
-          <ArrowRight className="h-4 w-4 text-steel" />
-        </button>
-      )}
+        <div className="p-4">
+          <div className="label">Grinch</div>
+          <div className="font-display text-3xl font-semibold text-crit">{party.score.grinch}</div>
+        </div>
+      </button>
 
       <Divider />
 
@@ -118,14 +91,13 @@ export default function Home() {
                   <span className="shrink-0 text-[11px] text-steel">{ago(m.at, view.serverNow)}</span>
                 </div>
                 {m.body && <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-steel">{m.body}</p>}
-                {m.kind === 'private' && <div className="mt-1.5 text-[11px] font-semibold uppercase tracking-wider text-signal">Just for you</div>}
               </div>
             ))}
           </div>
         )}
       </div>
 
-      <Collapsible title={<span className="font-display text-base">The story so far</span>}>
+      <Collapsible title={<span className="font-display text-base">How tonight works</span>}>
         <p className="leading-relaxed">{view.briefing}</p>
       </Collapsible>
     </div>

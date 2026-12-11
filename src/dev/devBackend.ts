@@ -24,7 +24,8 @@ function read(): CaseState {
     if (raw) {
       const doc = JSON.parse(raw) as CaseState;
       if (!doc.ar) doc.ar = createSeedState().ar; // upgrade v1 rehearsal data
-      if (!doc.auth || !doc.party) write(upgradeDoc(ensureAuth(doc)));
+      // Upgrade any older saved practice data to the current game format (same rule as the server).
+      if (!doc.auth || (doc.party as { v?: number } | undefined)?.v !== 4) write(upgradeDoc(ensureAuth(doc)));
       applyFixedPins(doc);
       return doc;
     }

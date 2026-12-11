@@ -418,18 +418,12 @@ export interface AuthState {
 }
 
 // =====================================================================
-// v3 — "The Grinch" party system: teams, five games, team points, auction
-// credits (separate!), the Grinch's secret missions/powers, the final vote.
+// v4 — five whole-group games. Everyone plays together; the Grinch secretly
+// sabotages. Two scores: Group points vs Grinch points (+ secret missions).
 // =====================================================================
-export type PartyKey = 'chaos' | 'facedown' | 'heist' | 'auction' | 'final';
-export const PARTY_KEYS: PartyKey[] = ['chaos', 'facedown', 'heist', 'auction', 'final'];
-
-export interface Team {
-  id: string;
-  name: string;
-  color: string; // hex, for badges/TV
-  members: string[]; // player ids
-}
+export type PartyKey = 'silent' | 'count' | 'taboo' | 'memory' | 'facedown';
+export const PARTY_KEYS: PartyKey[] = ['silent', 'count', 'taboo', 'memory', 'facedown'];
+export type Side = 'group' | 'grinch';
 
 export interface TimerBox {
   endsAt: number | null;
@@ -439,146 +433,101 @@ export interface TimerBox {
 export interface PartyGameBase extends TimerBox {
   status: 'upcoming' | 'live' | 'done';
   startedAt: number | null;
-  instructions: string; // editable by the host, shown on phones + TV
+  instructions: string; // editable; shown on phones and the TV
   timerSec: number; // 0 = no timer
-  placings: Record<string, number | null>; // teamId -> 1/2/3 (team games)
-  awarded: boolean;
+  outcome: Side | null; // who won this game
 }
 
-export interface ChaosChallenge extends TimerBox {
-  id: string;
-  name: string;
-  instructions: string;
-  timerSec: number;
-  status: 'ready' | 'live' | 'done';
-  results: Record<string, { place: number | null; completed: boolean }>;
+/** 1. Silent Santa — the listener wears headphones and lip-reads. */
+export interface SilentGame extends PartyGameBase {
+  phrases: { id: string; text: string }[];
+  listenerId: string | null; // never receives the phrase
+  index: number; // current phrase
+  results: Record<string, 'right' | 'wrong'>;
+  target: number; // correct guesses needed for the group to win
 }
-export interface ChaosGame extends PartyGameBase {
-  challenges: ChaosChallenge[];
-  current: string | null;
+
+/** 2. 1–25 — count together; talking over each other costs a chance. */
+export interface CountGame extends PartyGameBase {
+  goal: number;
+  maxChances: number;
+  count: number;
+  chances: number;
+  log: { type: 'up' | 'clash'; at: number }[];
+}
+
+/** 3. Taboo — describe the word without the forbidden words. */
+export interface TabooGame extends PartyGameBase {
+  cards: { id: string; word: string; forbidden: string[] }[];
+  describerId: string | null; // only this phone sees the card
+  index: number;
+  results: Record<string, 'got' | 'skip' | 'buzz'>;
+  target: number;
+}
+
+/** 4. The Memory Test — picture A, then picture B: what changed? */
+export interface MemoryGame extends PartyGameBase {
+  imageA: string | null; // uploaded asset ids
+  imageB: string | null;
+  phase: 'ready' | 'show' | 'hidden' | 'compare';
+  showSec: number;
+  answer: string; // host-only notes: what actually changed
+  totalChanges: number;
+  found: number;
+  target: number;
 }
 
 export interface FdCard {
   id: string;
   rank: CardRank;
-  doubled: boolean; // Double Trouble applied to this card
+  doubled: boolean;
   by: string | null;
   at: number;
 }
+/** 5. Face Down — the host's card game (rules unchanged). */
 export interface FacedownPartyGame extends PartyGameBase {
   aceMode: AceMode;
   aceCustom: number;
   startingTotal: number;
-  threshold: number; // over this => the Grinch wins
+  threshold: number;
   cards: FdCard[];
-  doubleNext: boolean; // set when the host approves DOUBLE TROUBLE
-  outcome: 'mole' | 'investigators' | null;
-}
-
-export interface HeistStage {
-  id: string;
-  title: string;
-  instructions: string;
-  answer: string; // optional: empty => the host verifies by hand
-  hints: string[];
-}
-export interface HeistProgress {
-  stage: number; // number of completed stages
-  hints: Record<string, number>; // stage index -> hints revealed
-  pending: { stage: number; answer: string; by: string; at: number } | null;
-  finishedAt: number | null;
-}
-export interface HeistGame extends PartyGameBase {
-  stages: HeistStage[];
-  hintCost: number; // team points per hint
-  progress: Record<string, HeistProgress>;
-}
-
-export type EnvelopeKind = 'mole_clue' | 'incident' | 'red_herring' | 'advantage' | 'bonus' | 'joke';
-export const ENVELOPE_KINDS: EnvelopeKind[] = ['mole_clue', 'incident', 'red_herring', 'advantage', 'bonus', 'joke'];
-export interface AuctionEnvelope extends TimerBox {
-  id: string;
-  label: string;
-  description: string; // public, read out when the envelope is revealed
-  contents: string; // PRIVATE — only the winner (or everyone, if shared)
-  kind: EnvelopeKind;
-  startingBid: number;
-  minIncrement: number; // bids must be startingBid + k × minIncrement
-  boost: number; // SANTA'S SECRET: hidden extra minimum
-  status: 'sealed' | 'open' | 'sold' | 'unsold';
-  bids: Record<string, { amount: number; at: number }>;
-  winnerId: string | null;
-  price: number;
-  shared: boolean;
-}
-export interface AuctionPartyGame extends PartyGameBase {
-  envelopes: AuctionEnvelope[];
-  tieBreak: 'earliest' | 'random';
-  santaBoost: number; // how much SANTA'S SECRET raises a minimum
-}
-
-export type FinalStageKey = 'memory' | 'logic' | 'code';
-export interface FinalGame extends PartyGameBase {
-  memory: { id: string; question: string; answer: string }[];
-  logic: { text: string; answer: string };
-  code: { text: string; answer: string };
-  stages: Record<FinalStageKey, { done: boolean; submissions: { by: string; answer: string; at: number }[] }>;
-  outcome: 'complete' | 'failed' | null;
-  interruptionText: string; // LAST CHRISTMAS default text
-  interruption: { text: string; endsAt: number } | null;
+  doubleNext: boolean; // unused in v4, kept for compatibility
 }
 
 export interface PartyGames {
-  chaos: ChaosGame;
+  silent: SilentGame;
+  count: CountGame;
+  taboo: TabooGame;
+  memory: MemoryGame;
   facedown: FacedownPartyGame;
-  heist: HeistGame;
-  auction: AuctionPartyGame;
-  final: FinalGame;
 }
 
-export interface TeamAward {
+export interface ScoreLine {
   id: string;
-  teamId: string;
+  side: Side;
   points: number;
   reason: string;
   game: PartyKey | null;
-  members: string[]; // snapshot: points count for these players individually
-  at: number;
-  ref?: string;
-}
-export interface CreditEntry {
-  id: string;
-  playerId: string;
-  amount: number; // + earned, − spent
-  reason: string;
+  secret: boolean; // secret Grinch points (missions) — hidden until the reveal
   at: number;
   ref?: string;
 }
 
-export type PowerState = 'off' | 'available' | 'requested' | 'used' | 'declined';
-export interface MolePower {
+export interface GrinchMission {
+  id: string;
   name: string;
   description: string;
-  state: PowerState;
-  request: { text: string; envelopeId: string | null; at: number } | null;
-  usedAt: number | null;
-}
-export interface MoleState {
-  missions: Record<PartyKey, { text: string; status: 'hidden' | 'active' | 'success' | 'fail' }>;
-  powers: Record<PartyKey, MolePower>;
-  pointsPerMission: number;
-  adjustment: number;
+  points: number;
+  status: 'open' | 'success' | 'fail';
 }
 
 export interface PartyState {
+  v: 4;
   current: PartyKey | null;
-  teams: Team[];
   games: PartyGames;
-  scoring: { first: number; second: number; third: number; allChallengesBonus: number; facedownWin: number; finalWin: number };
-  credits: { starting: number; first: number; second: number; third: number; facedownWin: number; finalWin: number };
-  teamPoints: TeamAward[];
-  creditLog: CreditEntry[];
-  mole: MoleState;
+  scoring: { groupWin: number; grinchWin: number };
+  ledger: ScoreLine[];
+  missions: GrinchMission[];
   vote: { status: 'closed' | 'open' | 'locked'; ballots: Record<string, { suspectId: string; reason: string; at: number }>; threshold: number };
 }
 

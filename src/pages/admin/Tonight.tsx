@@ -12,7 +12,7 @@ const PRESETS: { headline: string; sub: string; tone: Tone }[] = [
   { headline: 'Gather round, everyone!', sub: 'Something has happened at Wintergate Hall.', tone: 'alert' },
   { headline: 'A new game is starting', sub: 'Open CASE 1225 on your phone.', tone: 'info' },
   { headline: 'Dinner is served', sub: 'The mystery will wait. Enjoy the banquet.', tone: 'festive' },
-  { headline: 'Teams, assemble!', sub: 'Check Home on your phone to see your team.', tone: 'alert' },
+  { headline: 'Everyone together!', sub: 'The next game is about to begin.', tone: 'alert' },
   { headline: 'Who is the Grinch?', sub: 'Cast your secret vote on your phone.', tone: 'critical' },
 ];
 
@@ -26,7 +26,7 @@ export default function Tonight() {
   const pk = stage?.party ?? null;
   const g = pk ? s.party.games[pk] : null;
   const online = s.players.filter((p) => view.serverNow - (view.presence[p.id] ?? 0) < 75_000).length;
-  const pendingSab = Object.values(s.party.mole.powers).filter((p) => p.state === 'requested').length;
+  const pendingSab = 0;
   const [msg, setMsg] = useState({ headline: '', sub: '', tone: 'info' as Tone });
 
   return (
@@ -56,12 +56,12 @@ export default function Tonight() {
               <StatusBadge s={g.status} />
               {g.status !== 'live' ? (
                 <AsyncButton size="sm" icon={<Play className="h-4 w-4" />} onRun={() => act('p.game.start', { key: pk }, { success: `${TITLES[pk]} started` })}>
-                  {g.status === 'done' ? 'Restart game' : `Start ${TITLES[pk].replace('Operation: ', '')}`}
+                  {g.status === 'done' ? 'Restart game' : `Start ${TITLES[pk]}`}
                 </AsyncButton>
               ) : (
                 <AsyncButton size="sm" variant="danger" onRun={() => act('p.game.end', { key: pk })}>End game</AsyncButton>
               )}
-              <Button size="sm" variant="secondary" className="!border-[#d8c49a] !bg-white/60 !text-pine" onClick={() => nav(pk === 'auction' ? '/admin/auction' : `/admin/games/${pk}`)}>Game controls</Button>
+              <Button size="sm" variant="secondary" className="!border-[#d8c49a] !bg-white/60 !text-pine" onClick={() => nav(`/admin/games/${pk}`)}>Game controls</Button>
               {g.status === 'live' && (g.endsAt || g.pausedRemainingMs !== null) && <Countdown t={g} offset={offset} className="!text-pine ml-auto font-semibold" />}
             </>
           )}

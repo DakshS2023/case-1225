@@ -4,7 +4,7 @@ import { AsyncButton, Badge, Button, Card, PageHeader } from '../../components/u
 import { cx, time } from '../../lib/format';
 import { useAV } from './ctx';
 
-const STEPS = ['Case closed', 'The votes', 'Unmask the Grinch', 'The missions', 'Team results', 'Who won'];
+const STEPS = ['Case closed', 'The votes', 'Unmask the Grinch', 'The secret missions', 'Final score', 'Who won'];
 
 export default function FinaleAdmin() {
   const { view, act } = useAV();
@@ -37,7 +37,7 @@ export default function FinaleAdmin() {
         </div>
         <div className="mt-3 flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-signal" />
-          <span className="text-sm text-steel">Outcome if revealed now: <b className="text-paper">{r?.outcome === 'investigators' ? 'investigators win' : 'the Grinch wins'}</b> · winning team: <b className="text-paper">{r?.winningTeam?.name}</b></span>
+          <span className="text-sm text-steel">If revealed now: <b className="text-paper">{r?.caught ? 'the Grinch is caught' : 'the Grinch gets away'}</b> · score <b className="text-paper">Group {r?.groupPoints} – Grinch {r?.grinchPoints}</b></span>
           {s.story.revealed && <Button size="sm" variant="ghost" className="ml-auto" icon={<RotateCcw className="h-4 w-4" />} onClick={() => confirm('Withdraw the reveal (rehearsal only)?') && act('p.reveal.undo')}>Withdraw</Button>}
         </div>
       </Card>

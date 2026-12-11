@@ -3,12 +3,12 @@
  * It renders only when the server has sent the Grinch's private data, which nobody else receives.
  */
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, EyeOff, Gamepad2, Home as HomeIcon, KeyRound, LogOut, Trophy, Vote, Wallet, Zap } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Check, EyeOff, Gamepad2, Home as HomeIcon, KeyRound, LogOut, Trophy, Vote } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '../../components/ui';
 import { cx } from '../../lib/format';
 
-const KEY = (pid: string) => `case1225.tour.g.${pid}`;
+const KEY = (pid: string) => `case1225.tour.g4.${pid}`;
 export function hasSeenGrinchTour(pid: string) {
   try {
     return localStorage.getItem(KEY(pid)) === '1';
@@ -41,41 +41,9 @@ function MockHeader({ onKey, tapped }: { onKey: () => void; tapped: boolean }) {
             <KeyRound className="h-3.5 w-3.5" />
             {!tapped && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-crit" />}
           </motion.button>
-          <span className="rounded-full border border-line px-2 py-1 text-[10px]">● Ivy</span>
           <span className="flex items-center gap-1 rounded-full border border-line px-2 py-1 text-[10px] text-steel"><LogOut className="h-3 w-3" /> Log out</span>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** Tap-through practice of asking for a power — nothing is sent anywhere. */
-function PowerPractice() {
-  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
-  useEffect(() => {
-    if (step !== 2) return;
-    const t = setTimeout(() => setStep(3), 1800);
-    return () => clearTimeout(t);
-  }, [step]);
-  return (
-    <div className="rounded-xl bg-ink p-3 text-left text-paper">
-      <div className="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5">
-        <Zap className={cx('h-4 w-4', step === 3 ? 'text-steel' : 'text-amber')} />
-        <div className="flex-1">
-          <div className="text-sm font-semibold">Double Trouble</div>
-          <div className="text-[11px] text-steel">{step === 0 ? 'Secretly double the next card.' : step === 1 ? 'Ready to ask the host' : step === 2 ? 'Waiting for the host…' : 'Used'}</div>
-        </div>
-        {step === 0 && <button onClick={() => setStep(1)} className="rounded-full bg-berry px-3 py-1 text-xs font-semibold text-cream">Use</button>}
-      </div>
-      {step === 1 && (
-        <button onClick={() => setStep(2)} className="mt-2 w-full rounded-full bg-berry py-2 text-xs font-semibold text-cream">Ask the host to approve</button>
-      )}
-      {step === 3 && (
-        <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-lg border border-line px-3 py-2 text-[11px]">
-          <b className="text-amber">UNKNOWN SENDER</b> · Double Trouble: approved. It’s done. Nobody knows it was you.
-        </motion.div>
-      )}
-      <div className="mt-2 text-center text-[10px] text-steel">{step === 0 ? 'Practice: tap “Use”' : step === 1 ? 'Now tap “Ask the host to approve”' : step === 2 ? 'The host decides when…' : 'That’s all there is to it. (Practice only — nothing was sent.)'}</div>
     </div>
   );
 }
@@ -98,9 +66,11 @@ export function GrinchTour({ name, onDone, onOpenSecret }: { name: string; onDon
       title: 'You are the Grinch.',
       body: (
         <>
-          <p>Only you — and the host — know. Everyone else will spend the evening trying to work out who has been spoiling Christmas.</p>
-          <div className="mt-3 rounded-xl bg-[#efe2c4] px-3 py-2.5 text-left text-sm">
-            <b>You win</b> if fewer than <b>7</b> of the 12 guests name you in the final vote. You also collect <b>secret Grinch points</b> for every mission you pull off.
+          <p>Only you — and the host — know. Everyone plays five games together, and you quietly try to make them lose.</p>
+          <div className="mt-3 space-y-1.5 rounded-xl bg-[#efe2c4] px-3 py-2.5 text-left text-sm">
+            <div>🎄 Group loses a game → <b>+10 Grinch points</b></div>
+            <div>🤫 Secret mission done → <b>bonus points</b> (hidden until the end)</div>
+            <div>🗳️ Fewer than <b>7</b> people vote for you → <b>you get away with it</b></div>
           </div>
         </>
       ),
@@ -109,19 +79,18 @@ export function GrinchTour({ name, onDone, onOpenSecret }: { name: string; onDon
       title: 'Use the app like everyone else',
       body: (
         <>
-          <p>Your five buttons at the bottom are exactly the same as everyone’s — use them normally so nothing looks different.</p>
-          <div className="mt-3 grid grid-cols-5 gap-1 text-[11px]">
+          <p>Your four buttons at the bottom are exactly the same as everyone’s — use them normally so nothing looks different.</p>
+          <div className="mt-3 grid grid-cols-4 gap-1 text-[11px]">
             {[
               [<HomeIcon key="h" className="mx-auto h-5 w-5" />, 'Home'],
               [<Gamepad2 key="g" className="mx-auto h-5 w-5" />, 'Game'],
-              [<Trophy key="t" className="mx-auto h-5 w-5" />, 'Points'],
-              [<Wallet key="w" className="mx-auto h-5 w-5" />, 'Auction'],
+              [<Trophy key="t" className="mx-auto h-5 w-5" />, 'Score'],
               [<Vote key="v" className="mx-auto h-5 w-5" />, 'Vote'],
             ].map(([ic, t]) => (
               <div key={t as string} className="rounded-lg bg-white/60 py-2 text-berry">{ic}<div className="mt-1 text-pine">{t}</div></div>
             ))}
           </div>
-          <p className="mt-3 text-sm text-pine/70">Play to win with your team most of the time — that’s your best disguise.</p>
+          <p className="mt-3 text-sm text-pine/70">When you’re the describer in Taboo, your phone shows the card just like anyone else’s would.</p>
         </>
       ),
     },
@@ -129,9 +98,9 @@ export function GrinchTour({ name, onDone, onOpenSecret }: { name: string; onDon
       title: 'Your secret key',
       body: (
         <>
-          <p>Only <b>your</b> phone has a little 🔑 at the top. It opens your secret page. A <b>red dot</b> means something new arrived.</p>
+          <p>Only <b>your</b> phone has a little 🔑 at the top. It opens your secret page. A <b>red dot</b> means a private note arrived.</p>
           <div className="mt-3"><MockHeader tapped={keyTapped} onKey={() => setKeyTapped(true)} /></div>
-          <p className={cx('mt-2 text-sm', keyTapped ? 'font-semibold text-[#2f6b4a]' : 'text-pine/70')}>{keyTapped ? 'That’s the one! Your secret page opens behind a privacy screen — tap “Open”, then “Hide” when you’re done.' : 'Practice: tap the glowing key.'}</p>
+          <p className={cx('mt-2 text-sm', keyTapped ? 'font-semibold text-[#2f6b4a]' : 'text-pine/70')}>{keyTapped ? 'That’s the one! It opens behind a privacy screen — tap “Open”, then “Hide” when you’re done.' : 'Practice: tap the glowing key.'}</p>
         </>
       ),
       canNext: keyTapped,
@@ -140,35 +109,38 @@ export function GrinchTour({ name, onDone, onOpenSecret }: { name: string; onDon
       title: 'Secret missions',
       body: (
         <>
-          <p>Each of the five games has <b>one secret mission</b>. The host switches it on during that game — it then appears on your secret page.</p>
+          <p>Your missions are on your secret page all night. Do them whenever there’s a natural moment — the host watches and marks them.</p>
           <div className="mt-3 rounded-xl bg-ink p-3 text-left text-paper">
             <div className="flex items-center justify-between">
-              <span className="font-display text-sm font-semibold">Face Down</span>
-              <span className="rounded-full bg-crit/20 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#f0a0a8]">Mission active</span>
+              <span className="font-display text-sm font-semibold">Example mission</span>
+              <span className="rounded-full bg-crit/20 px-2 py-0.5 text-[10px] font-semibold text-[#f0a0a8]">+10</span>
             </div>
-            <p className="mt-1 text-[12px] text-paper/85">Persuade the group to take unnecessary risks, so the total ends up over 50.</p>
+            <p className="mt-1 text-[12px] text-paper/85">Get two people to hum a carol without asking them to. <i>(Just an example — your real missions are on your secret page.)</i></p>
           </div>
-          <p className="mt-3 text-sm text-pine/70">Missions are done by <b>talking and suggesting</b> — never by cheating. The host decides if it worked: success = <b>+20 Grinch points</b>.</p>
+          <p className="mt-3 text-sm text-pine/70">Each is worth bonus points. You’ll get a private note when one is marked.</p>
         </>
       ),
     },
     {
-      title: 'Special powers',
+      title: 'How to sabotage',
       body: (
-        <>
-          <p>Each game also has <b>one special power</b>. When the host offers it, a <b>Use</b> button appears. Using it only <i>asks</i> — the host approves at the right moment.</p>
-          <div className="mt-3"><PowerPractice /></div>
-        </>
+        <ul className="space-y-2 text-left text-[15px]">
+          <li>🎧 <b>Silent Santa:</b> mumble a little, turn your head.</li>
+          <li>🔢 <b>1–25:</b> “accidentally” speak at the same time as someone.</li>
+          <li>🗣️ <b>Taboo:</b> vague clues; confident wrong guesses.</li>
+          <li>🎄 <b>Memory Test:</b> point at the wrong ornaments.</li>
+          <li>🃏 <b>Face Down:</b> push the group to take risks.</li>
+        </ul>
       ),
     },
     {
       title: 'How to stay hidden',
       body: (
         <ul className="space-y-2 text-left text-[15px]">
-          <li>🤫 Open your secret page only when nobody is near — then tap <b>Hide</b>.</li>
-          <li>📱 Don’t check your phone more than anyone else does.</li>
-          <li>🗣️ Sabotage with suggestions: “let’s try it this way…” is deniable.</li>
-          <li>🎭 Have a cover story, join the hunt, and gently suspect others.</li>
+          <li>🎭 Let the group win sometimes — and celebrate with them.</li>
+          <li>😅 Own your mistakes cheerfully: “oops, my bad!”</li>
+          <li>🕵️ Join the hunt and gently suspect others.</li>
+          <li>📱 Don’t check your phone more than anyone else.</li>
           <li>🗳️ In the final vote, vote for someone else.</li>
         </ul>
       ),
@@ -177,7 +149,7 @@ export function GrinchTour({ name, onDone, onOpenSecret }: { name: string; onDon
       title: 'You’re ready, Grinch.',
       body: (
         <>
-          <p>Your full <b>Grinch handbook</b> — every mission, every power, and tips — is on your secret page any time.</p>
+          <p>Your missions, your secret points and the full <b>Grinch handbook</b> are on your secret page any time.</p>
           <p className="mt-3 text-sm text-pine/70">You can replay this guide from there too.</p>
         </>
       ),

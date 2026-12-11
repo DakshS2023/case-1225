@@ -1,4 +1,4 @@
-import { Crosshair, Gavel, LogOut, Monitor, Pause, Play, Settings, Skull, SkipForward, Sparkles, Trophy, Users, Wallet } from 'lucide-react';
+import { Crosshair, Gavel, LogOut, Monitor, Pause, Play, Settings, Skull, SkipForward, Sparkles, Trophy } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { AsyncButton, Logo, Spinner } from '../../components/ui';
@@ -9,14 +9,12 @@ import ArAdmin from './ArAdmin';
 import AuditPage from './Audit';
 import { useAV } from './ctx';
 import EventAdmin from './Event';
-import AuctionAdmin from './AuctionAdmin';
 import FinaleAdmin from './FinaleAdmin';
 import MoleAdmin from './MoleAdmin';
 import PartyGames from './PartyGames';
 import PinsAdmin from './Pins';
-import PointsAdmin from './PointsAdmin';
+import ScoreAdmin from './ScoreAdmin';
 import StoryAdmin from './Story';
-import Teams from './Teams';
 import Tonight from './Tonight';
 
 export default function AdminApp() {
@@ -31,11 +29,9 @@ export default function AdminApp() {
 
 const NAV: { to: string; label: string; icon: ReactNode }[] = [
   { to: '', label: 'Tonight', icon: <Sparkles className="h-4 w-4" /> },
-  { to: 'teams', label: 'Teams', icon: <Users className="h-4 w-4" /> },
   { to: 'games', label: 'Games', icon: <Crosshair className="h-4 w-4" /> },
-  { to: 'auction', label: 'Auction', icon: <Wallet className="h-4 w-4" /> },
   { to: 'mole', label: 'Grinch', icon: <Skull className="h-4 w-4" /> },
-  { to: 'points', label: 'Points', icon: <Trophy className="h-4 w-4" /> },
+  { to: 'score', label: 'Score', icon: <Trophy className="h-4 w-4" /> },
   { to: 'finale', label: 'Finale', icon: <Gavel className="h-4 w-4" /> },
   { to: 'settings', label: 'Settings', icon: <Settings className="h-4 w-4" /> },
 ];
@@ -45,7 +41,7 @@ function Shell() {
   const { logout } = useSession();
   const nav = useNavigate();
   const s = view.state;
-  const pendingSabotage = Object.values(s.party.mole.powers).filter((p) => p.state === 'requested').length;
+  const pendingSabotage = 0;
 
   return (
     <div className="night min-h-[100dvh]">
@@ -79,12 +75,10 @@ function Shell() {
         <Routes>
           <Route index element={<Tonight />} />
           <Route path="schedule" element={<EventAdmin />} />
-          <Route path="teams" element={<Teams />} />
           <Route path="games" element={<PartyGames />} />
           <Route path="games/:key" element={<PartyGames />} />
-          <Route path="auction" element={<AuctionAdmin />} />
           <Route path="mole" element={<MoleAdmin />} />
-          <Route path="points" element={<PointsAdmin />} />
+          <Route path="score" element={<ScoreAdmin />} />
           <Route path="finale" element={<FinaleAdmin />} />
           <Route path="ar" element={<ArAdmin />} />
           <Route path="settings" element={<div className="space-y-12"><PinsAdmin /><StoryAdmin /><AuditPage /></div>} />
