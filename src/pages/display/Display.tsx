@@ -114,7 +114,7 @@ function pickScene(v: DisplayView, now: number): { key: string; node: ReactNode 
   if (k === 'facedown' && p.games.facedown.outcome) return { key: 'facedown-done', node: <FacedownScene /> };
   if (v.event.status === 'standby' || v.event.stageIndex === 0) return { key: 'opening', node: <Opening /> };
   const stage = v.stages[v.event.stageIndex];
-  return { key: `stage-${stage?.id}`, node: <Headline kicker={stage?.kind === 'break' ? 'Time to relax' : 'Wintergate Hall'} title={stage?.tvHeadline || stage?.title || ''} sub={stage?.tvSub} tone={stage?.kind === 'break' ? 'festive' : 'info'} /> };
+  return { key: `stage-${stage?.id}`, node: <Headline kicker={stage?.kind === 'break' ? 'Time to relax' : 'Wintergate Hall'} title={stage?.tvHeadline || stage?.title || ''} sub={stage?.kind === 'break' ? `${stage.tvSub}\n📵 Phones down — enjoy the break.` : stage?.tvSub} tone={stage?.kind === 'break' ? 'festive' : 'info'} /> };
 }
 
 // ---------------------------------------------------------------- building blocks

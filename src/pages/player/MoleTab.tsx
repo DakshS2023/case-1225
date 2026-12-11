@@ -1,4 +1,4 @@
-import { EyeOff, Fingerprint, KeyRound, Zap } from 'lucide-react';
+import { EyeOff, Fingerprint, KeyRound, PlayCircle, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Sheet } from '../../components/ui';
@@ -45,6 +45,7 @@ export default function MoleTab() {
         <p className="max-w-[55%] text-right text-xs text-pine/70">+{m.pointsPerMission} for each successful mission. Nobody sees this until the reveal.</p>
       </div>
       <GrinchHandbook threshold={view.party.vote.threshold} perMission={m.pointsPerMission} />
+      <Button variant="secondary" className="w-full" icon={<PlayCircle className="h-4 w-4" />} onClick={() => window.dispatchEvent(new Event('case1225:replay-tour'))}>Replay my app guide</Button>
       <div className="label pt-2">Your missions and powers, game by game</div>
 
       {m.missions.map((mi) => {

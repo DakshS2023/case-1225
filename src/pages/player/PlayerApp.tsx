@@ -15,6 +15,8 @@ import GameTab from './GameTab';
 import Home from './Home';
 import MoleTab from './MoleTab';
 import PointsTab from './PointsTab';
+import { GrinchTour, hasSeenGrinchTour, setSeenGrinchTour } from './GrinchTour';
+import PhonesDown from './PhonesDown';
 import { hasOnboarded, Onboarding, setOnboarded } from './Tutorials';
 import VoteTab from './VoteTab';
 
@@ -36,7 +38,14 @@ function Shell() {
   const nav = useNavigate();
   const loc = useLocation();
   const party = view.party;
-  const [tour, setTour] = useState(() => !hasOnboarded(view.me.id));
+  // The Grinch gets their own private app tutorial instead of the standard tour.
+  const isGrinch = !!view.party.mole;
+  const [tour, setTour] = useState(() => (isGrinch ? !hasSeenGrinchTour(view.me.id) : !hasOnboarded(view.me.id)));
+  useEffect(() => {
+    const replay = () => setTour(true);
+    window.addEventListener('case1225:replay-tour', replay);
+    return () => window.removeEventListener('case1225:replay-tour', replay);
+  }, []);
   const [incoming, setIncoming] = useState<{ subject: string; from: string } | null>(null);
   const seen = useRef<Set<string> | null>(null);
 
@@ -187,7 +196,15 @@ function Shell() {
         </div>
       </nav>
 
-      {tour && <Onboarding name={view.me.name} onDone={() => { setOnboarded(view.me.id, true); setTour(false); }} />}
+      {tour && !isGrinch && <Onboarding name={view.me.name} onDone={() => { setOnboarded(view.me.id, true); setTour(false); }} />}
+      {tour && isGrinch && (
+        <GrinchTour
+          name={view.me.name}
+          onDone={() => { setSeenGrinchTour(view.me.id, true); setOnboarded(view.me.id, true); setTour(false); }}
+          onOpenSecret={() => { setSeenGrinchTour(view.me.id, true); setOnboarded(view.me.id, true); setTour(false); nav('/app/secret'); }}
+        />
+      )}
+      {!tour && <PhonesDown />}
     </div>
   );
 }
