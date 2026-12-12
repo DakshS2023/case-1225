@@ -40,7 +40,7 @@ export default function GrinchHandbook({ threshold }: { threshold: number }) {
         <H>2 · 1–25</H>
         <p>The easiest one to sabotage. Jump in on a number at the same moment as someone else — but not every time. A nervous laugh afterwards sells it.</p>
         <H>3 · Taboo</H>
-        <p>As the describer, give long, vague clues, or “accidentally” say a forbidden word and tap <b>Oops</b>. As a guesser, shout confident wrong answers to drown out the right ones.</p>
+        <p>As the describer, give long, vague clues, or “accidentally” say a forbidden word. As a guesser, shout confident wrong answers to drown out the right ones.</p>
         <H>4 · The Memory Test</H>
         <p>Point the group at ornaments that didn’t change. “I’m <i>sure</i> the gold star was on the left!” Doubt in the right place costs them points.</p>
         <H>5 · Face Down</H>

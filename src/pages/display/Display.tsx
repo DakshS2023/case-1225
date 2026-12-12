@@ -154,7 +154,7 @@ function Opening() {
           <Candle className="mb-[1vh] h-[16vh] w-[3vw]" />
         </div>
         <div className="mt-[3vh] font-display text-[2.4vw] italic text-signal">There is a Grinch among us</div>
-        <div className="mt-[2vh] max-w-[42vw] text-[1.6vw] text-paper/75">Twelve guests. Five games. Everyone together — but one of you is secretly the Grinch.</div>
+        <div className="mt-[2vh] max-w-[42vw] text-[1.6vw] text-paper/75">Eleven guests. Five games. Everyone together — but one of you is secretly the Grinch.</div>
       </div>
       <div className="flex gap-[2.5vw]">
         <div className="text-center">
@@ -253,7 +253,7 @@ function TabooScene() {
     <div className="text-center">
       <Kicker>Taboo</Kicker>
       <h1 className="mt-[2vh] font-display text-[5.5vw] font-semibold leading-none">{g.describer ? `${g.describer} is describing` : 'Who is describing?'}</h1>
-      <p className="mt-[2vh] text-[2vw] text-paper/80">Shout out your guesses!</p>
+      <p className="mt-[2vh] text-[2vw] text-paper/80">📵 Phones down — shout out your guesses!</p>
       <Counter items={[['Guessed', g.got, 'text-[#9fd0a8]'], ['Skipped', g.skipped], ['Oops', g.buzzed, 'text-crit'], ['Needed', g.target]]} />
       {(g.endsAt || g.pausedRemainingMs !== null) && <div className="mt-[3vh]"><Big t={g} /></div>}
     </div>

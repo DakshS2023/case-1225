@@ -52,7 +52,7 @@ export default function LoginPage() {
             </div>
             <Candle className="mb-1 h-20 w-9" />
           </div>
-          {!who && <p className="mt-5 max-w-xs font-display text-lg italic leading-relaxed text-paper/80">Twelve guests. One mystery. A very merry Christmas.</p>}
+          {!who && <p className="mt-5 max-w-xs font-display text-lg italic leading-relaxed text-paper/80">Eleven guests. One mystery. A very merry Christmas.</p>}
           {!who && <Holly className="mt-4 h-8 w-14 text-[#3f7a58]" />}
         </motion.div>
 

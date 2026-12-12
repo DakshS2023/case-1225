@@ -20,22 +20,41 @@ export const FIXED_PINS: Record<string, string> = {
   yashmin: '9352',
   geri: '2052',
   jackie: '3058',
-  raj: '3450',
   julie: '1249',
   karen: '4198',
   xinhao: '0341',
   jeremy: '5843',
   sujo: '8988',
   serena: '3759',
-  sagana: '1105',
+  jeremy1: '6620', // Jeremy +1
   vikas: '1804',
 };
 
 /** Force the fixed PINs onto a case document (called on every load). */
 export function applyFixedPins(doc: CaseState): CaseState {
+  syncRoster(doc);
   if (!doc.auth) doc.auth = { pins: {}, versions: {}, fails: {} };
   doc.auth.pins = { ...FIXED_PINS };
   return doc;
+}
+
+/** Keep the guest list exactly as PLAYERS says (removes old guests, adds new ones). */
+function syncRoster(doc: CaseState) {
+  const want = PLAYERS.map(([id]) => id);
+  const have = (doc.players ?? []).map((p) => p.id);
+  if (want.length === have.length && want.every((id, i) => id === have[i])) return;
+  const old = new Map((doc.players ?? []).map((p) => [p.id, p]));
+  doc.players = PLAYERS.map(([id, name], i) => ({ ...(old.get(id) ?? { detectiveId: `DET-1225-${String(i + 1).padStart(2, '0')}` }), id, name }));
+  const oldSus = new Map((doc.suspects ?? []).map((x) => [x.playerId, x]));
+  doc.suspects = PLAYERS.map(([id]) => oldSus.get(id) ?? { playerId: id, ...SUSPECTS[id], status: 'Under review', photoAssetId: null });
+  const gone = have.filter((id) => !want.includes(id));
+  const party = doc.party as PartyState | undefined;
+  if (party?.games) {
+    if (gone.includes(party.games.silent.listenerId ?? '')) party.games.silent.listenerId = null;
+    if (gone.includes(party.games.taboo.describerId ?? '')) party.games.taboo.describerId = null;
+    for (const id of gone) delete party.vote.ballots[id];
+    for (const [voter, b] of Object.entries(party.vote.ballots)) if (gone.includes(b.suspectId)) delete party.vote.ballots[voter];
+  }
 }
 import type { CaseState, EvidenceItem, PartyState, Stage, SuspectProfile } from './engine/types.ts';
 
@@ -43,14 +62,13 @@ const PLAYERS: [string, string][] = [
   ['yashmin', 'Yashmin'],
   ['geri', 'Geri'],
   ['jackie', 'Jackie'],
-  ['raj', 'Raj'],
   ['julie', 'Julie'],
   ['karen', 'Karen'],
   ['xinhao', 'Xinhao'],
   ['jeremy', 'Jeremy'],
   ['sujo', 'Sujo'],
   ['serena', 'Serena'],
-  ['sagana', 'Sagana'],
+  ['jeremy1', 'Jeremy +1'],
   ['vikas', 'Vikas'],
 ];
 
@@ -65,6 +83,7 @@ const SUSPECTS: Record<string, Omit<SuspectProfile, 'playerId' | 'photoAssetId' 
   jeremy: { relationship: 'Former colleague of the victim', bio: 'Brought a wrapped present for Namrata. Was seen leaving the library at 23:15.', whereabouts: 'Upstairs during the blackout. Delivered a present to the library at 23:15.', timeline: '21:20 arrived · 22:55 upstairs (blackout) · 23:15 library · 23:20 lounge' },
   sujo: { relationship: 'Friend of the victim', bio: 'Ran the card table in the games room all evening.', whereabouts: 'Games room, playing cards with Sagana during the blackout.', timeline: '21:00 arrived · 22:20 games room · 22:55 games room (blackout) · 23:30 games room' },
   serena: { relationship: 'Friend of the victim', bio: 'Brought sparklers for the terrace. Won a jingle-bell bracelet from a cracker.', whereabouts: 'On the terrace lighting sparklers with Vikas during the blackout.', timeline: '21:10 arrived · 22:15 cracker pulling · 22:50 terrace · 23:10 lounge' },
+  jeremy1: { relationship: 'Guest', bio: 'Arrived with Jeremy.', whereabouts: 'With Jeremy for most of the evening.', timeline: '21:20 arrived' },
   sagana: { relationship: 'Friend of the victim', bio: 'Partnered Sujo at cards and kept the score sheet.', whereabouts: 'Games room, playing cards with Sujo during the blackout.', timeline: '21:05 arrived · 22:20 games room · 22:55 games room (blackout) · 23:30 games room' },
   vikas: { relationship: 'Friend of the victim', bio: 'Took the group photographs on the terrace.', whereabouts: 'On the terrace with Serena during the blackout.', timeline: '21:00 arrived · 22:50 terrace · 23:10 lounge · 23:30 hallway' },
 };
@@ -290,7 +309,7 @@ export function seedParty(): PartyState {
       taboo: {
         ...pb,
         timerSec: 180,
-        instructions: 'The describer sees a word on their phone and describes it without using any of the forbidden words. Everyone else guesses. Get as many as you can before time runs out.',
+        instructions: '📵 Phones down — Taboo is played with real cards, nothing on the app. The describer describes the word without using any of the forbidden words; everyone else guesses. Get as many as you can before time runs out.',
         cards: TABOO.map(([word, forbidden], i) => ({ id: `tb${i + 1}`, word, forbidden })),
         describerId: null,
         index: 0,
@@ -364,7 +383,7 @@ export function createSeedState(): CaseState {
         'Julie brought the snowflake mug set (one mug missing). Julie wore a jingle-bell bracelet, and the witness heard bells at the tray while Raj played on. Julie\'s conservatory photos stop exactly during the blackout, and the conservatory is the only room with direct access to the bar. The noctiline vial was hidden in the conservatory planter. Namrata\'s notebook names the motive: the forged Star.',
       keyEvidenceIds: ['ev-004', 'ev-008', 'ev-012', 'ev-013', 'ev-014', 'ev-016'],
       briefing:
-        'Christmas Eve at Wintergate Hall. Everyone plays five games together for Group points — but one of the twelve guests is secretly the Grinch, trying to make the group lose. Every game the Grinch wins earns Grinch points. Watch closely, and vote for the Grinch at the end: if 7 or more of you name them, the Grinch is caught.',
+        'Christmas Eve at Wintergate Hall. Everyone plays five games together for Group points — but one of the guests is secretly the Grinch, trying to make the group lose. Every game the Grinch wins earns Grinch points. Watch closely, and vote for the Grinch at the end: if 7 or more of you name them, the Grinch is caught.',
       murdererBrief:
         'You are the Grinch. Nobody else knows. Join in with every game — but quietly help the group lose: every game the group loses gives you Grinch points. You also have four secret missions worth bonus points. If fewer than 7 people vote for you at the end, you get away with it.',
       revealed: false,

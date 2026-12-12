@@ -1,10 +1,10 @@
 import type { PartyPlayerView } from '@engine/party.ts';
 import type { PartyKey } from '@engine/types.ts';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Ban, Check, CheckCircle2, ChevronRight, Eye, Headphones, Heart, Hourglass, SkipForward, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Eye, Headphones, Heart, Hourglass, XCircle } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Star } from '../../components/Decor';
-import { AssetImage, Button, Countdown } from '../../components/ui';
+import { AssetImage, Countdown } from '../../components/ui';
 import { aceLabel, cx } from '../../lib/format';
 import { usePV } from './ctx';
 
@@ -174,38 +174,14 @@ function Count({ g }: { g: Games['count'] }) {
 
 // ---------------------------------------------------------------- 3. Taboo
 function Taboo({ g }: { g: Games['taboo'] }) {
-  const { act } = usePV();
   return (
     <div className="space-y-3">
-      <Tally items={[['Guessed', g.got, 'text-[#9fd0a8]'], ['Skipped', g.skipped], ['Buzzed', g.buzzed, 'text-crit'], ['Needed', g.target]]} />
-      {g.status === 'live' && g.amDescriber && g.card && (
-        <AnimatePresence mode="wait">
-          <motion.div key={g.index} initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} className="paper p-6 text-center">
-            <div className="label">You’re describing · card {g.index + 1} of {g.total}</div>
-            <div className="mt-2 font-display text-[36px] font-semibold leading-tight">{g.card.word}</div>
-            <div className="mt-4 rounded-xl bg-berry/10 p-3">
-              <div className="label mb-1 !text-berry">Don’t say</div>
-              <div className="flex flex-wrap justify-center gap-1.5">
-                {g.card.forbidden.map((w) => <span key={w} className="rounded-full bg-berry px-3 py-1 text-sm font-semibold text-cream line-through decoration-cream/60">{w}</span>)}
-              </div>
-            </div>
-            <div className="mt-5 grid grid-cols-3 gap-2">
-              <Button variant="secondary" className="!border-[#d8c49a] !bg-white/60 !text-pine" icon={<SkipForward className="h-4 w-4" />} onClick={() => act('p.taboo.mark', { result: 'skip' })}>Skip</Button>
-              <Button variant="danger" icon={<Ban className="h-4 w-4" />} onClick={() => act('p.taboo.mark', { result: 'buzz' })}>Oops</Button>
-              <Button icon={<Check className="h-4 w-4" />} onClick={() => act('p.taboo.mark', { result: 'got' })}>Got it!</Button>
-            </div>
-            <p className="mt-3 text-xs text-pine/60">“Oops” = you said a forbidden word. Keep your screen to yourself!</p>
-          </motion.div>
-        </AnimatePresence>
-      )}
-      {g.status === 'live' && g.amDescriber && !g.card && <div className="card p-5 text-center text-steel">No more cards — great job!</div>}
-      {g.status === 'live' && !g.amDescriber && (
-        <div className="card p-6 text-center">
-          <div className="label">Describing now</div>
-          <div className="font-display text-3xl font-semibold">{g.describer ?? 'Waiting for the host…'}</div>
-          <p className="mt-2 text-sm text-steel">Shout out your guesses! Phone down, ears open.</p>
-        </div>
-      )}
+      <Tally items={[['Guessed', g.got, 'text-[#9fd0a8]'], ['Skipped', g.skipped], ['Oops', g.buzzed, 'text-crit'], ['Needed', g.target]]} />
+      <div className="card p-6 text-center">
+        <div className="text-5xl">📵</div>
+        <div className="mt-2 font-display text-2xl font-semibold">Phones down</div>
+        <p className="mt-2 text-sm text-steel">Taboo is played with real cards — nothing on the app.{g.describer ? ` ${g.describer} is describing.` : ''} Put your phone away and shout out your guesses!</p>
+      </div>
     </div>
   );
 }

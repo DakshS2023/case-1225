@@ -245,12 +245,9 @@ defineAction('p.taboo.describer', (c) => {
   audit(c, 'Taboo describer', nameOf(c.s, c.s.party.games.taboo.describerId));
 });
 defineAction('p.taboo.mark', (c) => {
-  // The host OR the current describer can score a card.
+  // Phones down: only the host scores Taboo.
+  requireAdmin(c);
   const g = c.s.party.games.taboo;
-  if (c.actor.role !== 'admin') {
-    const m = me(c);
-    if (m.id !== g.describerId) fail('Only the describer can do that.', 'forbidden');
-  }
   liveGame(c, 'taboo');
   if (g.endsAt && c.now > g.endsAt + GRACE_MS) fail('Time is up.');
   const card = g.cards[g.index] ?? fail('No cards left.');
@@ -447,8 +444,8 @@ function publicGames(s: CaseState, pid: string | null) {
       buzzed: tally(tab.results, 'buzz'),
       describer: tab.describerId ? nameOf(s, tab.describerId) : null,
       amDescriber: isDescriber,
-      // The card goes to the describer's phone only.
-      card: isDescriber && tab.status === 'live' && tab.cards[tab.index] ? { word: tab.cards[tab.index].word, forbidden: [...tab.cards[tab.index].forbidden] } : null,
+      // Phones down: the card is never sent to any phone or the TV.
+      card: null as { word: string; forbidden: string[] } | null,
     },
     memory: {
       ...base('memory'),

@@ -90,7 +90,7 @@ export function GrinchTour({ name, onDone, onOpenSecret }: { name: string; onDon
               <div key={t as string} className="rounded-lg bg-white/60 py-2 text-berry">{ic}<div className="mt-1 text-pine">{t}</div></div>
             ))}
           </div>
-          <p className="mt-3 text-sm text-pine/70">When you’re the describer in Taboo, your phone shows the card just like anyone else’s would.</p>
+          <p className="mt-3 text-sm text-pine/70">Taboo is phones-down for everyone — including you.</p>
         </>
       ),
     },

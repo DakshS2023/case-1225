@@ -54,7 +54,7 @@ describe('Security: secrets never reach non-murderer players or the TV', () => {
     }
   });
   it('display view contains no secrets and no private messages', () => {
-    let s = act(s0, ADMIN, 'msg.send', { to: 'raj', subject: 'PRIVATE-XYZ', body: 'secret' });
+    let s = act(s0, ADMIN, 'msg.send', { to: 'karen', subject: 'PRIVATE-XYZ', body: 'secret' });
     s = act(s, ADMIN, 'game.start', { key: 'deadmans' });
     const json = JSON.stringify(displayView(s, 0));
     for (const sec of secretStrings) expect(json).not.toContain(sec);
@@ -62,16 +62,16 @@ describe('Security: secrets never reach non-murderer players or the TV', () => {
   });
   it('the murderer sees the black file; others do not', () => {
     expect(playerView(s0, 'julie', 0).blackFile).not.toBeNull();
-    expect(playerView(s0, 'raj', 0).blackFile).toBeNull();
+    expect(playerView(s0, 'karen', 0).blackFile).toBeNull();
   });
   it('solution is exposed only after the reveal', () => {
-    expect(playerView(s0, 'raj', 0).reveal).toBeNull();
+    expect(playerView(s0, 'karen', 0).reveal).toBeNull();
     const s = act(s0, ADMIN, 'reveal.trigger');
-    expect(playerView(s, 'raj', 0).reveal?.murdererName).toBe('Julie');
+    expect(playerView(s, 'karen', 0).reveal?.murdererName).toBe('Julie');
   });
   it('players cannot run admin actions', () => {
     for (const type of ['score.adjust', 'event.start', 'evidence.release', 'reveal.trigger', 'game.start', 'sabotage.config', 'msg.send', 'story.save']) {
-      expect(() => run(s0, P('raj'), type, { playerId: 'raj', points: 999, id: 'ev-001', key: 'blackout' })).toThrow();
+      expect(() => run(s0, P('karen'), type, { playerId: 'karen', points: 999, id: 'ev-001', key: 'blackout' })).toThrow();
     }
   });
   it('the display role cannot mutate anything', () => {
@@ -79,7 +79,7 @@ describe('Security: secrets never reach non-murderer players or the TV', () => {
   });
   it('non-murderers cannot use sabotage', () => {
     let s = act(s0, ADMIN, 'sabotage.window', { open: true });
-    expect(() => run(s, P('raj'), 'sabotage.use', { actionId: 'sab-tip', tipIndex: 0 })).toThrow('Not available');
+    expect(() => run(s, P('karen'), 'sabotage.use', { actionId: 'sab-tip', tipIndex: 0 })).toThrow('Not available');
     s = act(s, P('julie'), 'sabotage.use', { actionId: 'sab-tip', tipIndex: 0 });
     expect(s.sabotage.log).toHaveLength(1);
   });
@@ -92,25 +92,25 @@ describe('Security: secrets never reach non-murderer players or the TV', () => {
     expect(() => run(s, P('julie'), 'sabotage.use', { actionId: 'sab-card' })).toThrow(); // 3 tokens spent
   });
   it('locked evidence is invisible and cannot be viewed', () => {
-    const v = playerView(s0, 'raj', 0);
+    const v = playerView(s0, 'karen', 0);
     expect(v.evidence.find((e) => e.id === 'ev-001')).toBeUndefined();
-    expect(() => run(s0, P('raj'), 'evidence.view', { id: 'ev-001' })).toThrow('Access denied');
+    expect(() => run(s0, P('karen'), 'evidence.view', { id: 'ev-001' })).toThrow('Access denied');
     const s = act(s0, ADMIN, 'evidence.release', { id: 'ev-001' });
-    expect(playerView(s, 'raj', 0).evidence.find((e) => e.id === 'ev-001')).toBeDefined();
+    expect(playerView(s, 'karen', 0).evidence.find((e) => e.id === 'ev-001')).toBeDefined();
   });
   it('granted evidence is visible only to grantees; TV refuses to show it', () => {
     let s = act(s0, ADMIN, 'evidence.grant', { id: 'ev-008', playerIds: ['geri'] });
     expect(playerView(s, 'geri', 0).evidence.some((e) => e.id === 'ev-008')).toBe(true);
-    expect(playerView(s, 'raj', 0).evidence.some((e) => e.id === 'ev-008')).toBe(false);
+    expect(playerView(s, 'karen', 0).evidence.some((e) => e.id === 'ev-008')).toBe(false);
     expect(() => run(s, ADMIN, 'display.scene', { scene: 'evidence', evidenceId: 'ev-008' })).toThrow();
     s.evidence.find((e) => e.id === 'ev-008')!.imageAssetId = 'asset1';
     expect(canAccessAsset(s, 'player', 'geri', 'asset1')).toBe(true);
-    expect(canAccessAsset(s, 'player', 'raj', 'asset1')).toBe(false);
+    expect(canAccessAsset(s, 'player', 'karen', 'asset1')).toBe(false);
     expect(canAccessAsset(s, 'display', undefined, 'asset1')).toBe(false);
   });
   it('private messages are only visible to the recipient', () => {
-    const s = act(s0, ADMIN, 'msg.send', { to: 'raj', subject: 'For Raj', body: 'x' });
-    expect(playerView(s, 'raj', 0).messages.some((m) => m.subject === 'For Raj')).toBe(true);
+    const s = act(s0, ADMIN, 'msg.send', { to: 'karen', subject: 'For Raj', body: 'x' });
+    expect(playerView(s, 'karen', 0).messages.some((m) => m.subject === 'For Raj')).toBe(true);
     expect(playerView(s, 'geri', 0).messages.some((m) => m.subject === 'For Raj')).toBe(false);
   });
 });
@@ -118,58 +118,58 @@ describe('Security: secrets never reach non-murderer players or the TV', () => {
 describe('Games', () => {
   it("Dead Man's Switch: password validation, scoring, evidence unlock", () => {
     let s = act(createSeedState(), ADMIN, 'game.start', { key: 'deadmans' });
-    expect(run(s, P('raj'), 'deadmans.solve', { password: 'wrong' }).result).toMatchObject({ correct: false });
-    const r = run(s, P('raj'), 'deadmans.solve', { password: 'nutcracker' });
+    expect(run(s, P('karen'), 'deadmans.solve', { password: 'wrong' }).result).toMatchObject({ correct: false });
+    const r = run(s, P('karen'), 'deadmans.solve', { password: 'nutcracker' });
     expect(r.result).toMatchObject({ correct: true });
     s = r.state;
-    const v = playerView(s, 'raj', 0);
+    const v = playerView(s, 'karen', 0);
     expect(v.score.total).toBeGreaterThan(0);
     expect(v.evidence.some((e) => e.id === 'ev-004')).toBe(true);
     expect(playerView(s, 'geri', 0).evidence.some((e) => e.id === 'ev-004')).toBe(false);
   });
   it('per-player ciphertexts decode to the same plaintext', () => {
     const s = act(createSeedState(), ADMIN, 'game.start', { key: 'deadmans' });
-    const a = playerView(s, 'raj', 0).games.deadmans.ciphertext;
+    const a = playerView(s, 'karen', 0).games.deadmans.ciphertext;
     const b = playerView(s, 'geri', 0).games.deadmans.ciphertext;
     expect(a).not.toBe(b);
   });
   it('auction: cannot overbid credits, winner gets envelope privately', () => {
     let s = act(createSeedState(), ADMIN, 'game.start', { key: 'auction' });
     s = act(s, ADMIN, 'auction.open', { envelopeId: 'env-a' });
-    expect(() => run(s, P('raj'), 'auction.bid', { amount: 101 })).toThrow('Insufficient');
-    s = act(s, P('raj'), 'auction.bid', { amount: 30 });
+    expect(() => run(s, P('karen'), 'auction.bid', { amount: 101 })).toThrow('Insufficient');
+    s = act(s, P('karen'), 'auction.bid', { amount: 30 });
     expect(() => run(s, P('geri'), 'auction.bid', { amount: 32 })).toThrow('Minimum');
     s = act(s, P('geri'), 'auction.bid', { amount: 40 });
     s = act(s, ADMIN, 'auction.hammer');
     expect(playerView(s, 'geri', 0).games.auction.credits).toBe(60);
     expect(playerView(s, 'geri', 0).evidence.some((e) => e.id === 'ev-008')).toBe(true);
-    expect(playerView(s, 'raj', 0).evidence.some((e) => e.id === 'ev-008')).toBe(false);
+    expect(playerView(s, 'karen', 0).evidence.some((e) => e.id === 'ev-008')).toBe(false);
   });
   it('presents: unique presents cannot be claimed twice', () => {
     let s = act(createSeedState(), ADMIN, 'game.start', { key: 'presents' });
-    s = act(s, P('raj'), 'presents.pick', { number: 2 });
+    s = act(s, P('karen'), 'presents.pick', { number: 2 });
     expect(() => run(s, P('geri'), 'presents.pick', { number: 2 })).toThrow('claimed');
-    expect(() => run(s, P('raj'), 'presents.pick', { number: 3 })).toThrow();
-    expect(playerView(s, 'raj', 0).score.total).toBe(30);
+    expect(() => run(s, P('karen'), 'presents.pick', { number: 3 })).toThrow();
+    expect(playerView(s, 'karen', 0).score.total).toBe(30);
   });
   it('exchange: trade requires explicit acceptance', () => {
     let s = act(createSeedState(), ADMIN, 'game.start', { key: 'exchange' });
-    s = act(s, P('raj'), 'exchange.offer', { toId: 'geri', evidenceId: 'fx-raj' });
-    expect(playerView(s, 'geri', 0).evidence.some((e) => e.id === 'fx-raj')).toBe(false);
+    s = act(s, P('karen'), 'exchange.offer', { toId: 'geri', evidenceId: 'fx-karen' });
+    expect(playerView(s, 'geri', 0).evidence.some((e) => e.id === 'fx-karen')).toBe(false);
     const offerId = s.games.exchange.offers[0].id;
     expect(() => run(s, P('yashmin'), 'exchange.respond', { offerId, accept: true })).toThrow();
     s = act(s, P('geri'), 'exchange.respond', { offerId, accept: true, evidenceId: 'fx-geri' });
-    expect(playerView(s, 'geri', 0).evidence.some((e) => e.id === 'fx-raj')).toBe(true);
-    expect(playerView(s, 'raj', 0).evidence.some((e) => e.id === 'fx-geri')).toBe(true);
-    expect(() => run(s, P('raj'), 'exchange.offer', { toId: 'yashmin', evidenceId: 'fx-sujo' })).toThrow();
+    expect(playerView(s, 'geri', 0).evidence.some((e) => e.id === 'fx-karen')).toBe(true);
+    expect(playerView(s, 'karen', 0).evidence.some((e) => e.id === 'fx-geri')).toBe(true);
+    expect(() => run(s, P('karen'), 'exchange.offer', { toId: 'yashmin', evidenceId: 'fx-sujo' })).toThrow();
   });
   it('lockdown: progressive stages, first-solver bonus', () => {
     let s = act(createSeedState(), ADMIN, 'game.start', { key: 'lockdown' });
-    expect(playerView(s, 'raj', 0).games.lockdown.stages[1].prompt).toBeNull();
-    for (const a of ['38', 'snow falls', 'gold', 'conservatory']) s = act(s, P('raj'), 'lockdown.answer', { answer: a });
-    const r = run(s, P('raj'), 'lockdown.final', { password: 'silent night' });
+    expect(playerView(s, 'karen', 0).games.lockdown.stages[1].prompt).toBeNull();
+    for (const a of ['38', 'snow falls', 'gold', 'conservatory']) s = act(s, P('karen'), 'lockdown.answer', { answer: a });
+    const r = run(s, P('karen'), 'lockdown.final', { password: 'silent night' });
     expect(r.result).toMatchObject({ correct: true, first: true });
-    expect(playerView(r.state, 'raj', 0).score.total).toBe(40 + 20 + 40);
+    expect(playerView(r.state, 'karen', 0).score.total).toBe(40 + 20 + 40);
   });
   it('wire: fuzzy phrase match and override', () => {
     let s = act(createSeedState(), ADMIN, 'game.start', { key: 'wire' });
@@ -183,11 +183,11 @@ describe('Games', () => {
   it('verdict: locked after submission, deduction bonus on reveal', () => {
     let s = act(createSeedState(), ADMIN, 'game.start', { key: 'verdict' });
     const v = { motive: 'm', method: 'x', evidence: 'e', timeline: 't' };
-    s = act(s, P('raj'), 'verdict.submit', { suspectId: 'julie', ...v });
+    s = act(s, P('karen'), 'verdict.submit', { suspectId: 'julie', ...v });
     s = act(s, P('geri'), 'verdict.submit', { suspectId: 'jeremy', ...v });
-    expect(() => run(s, P('raj'), 'verdict.submit', { suspectId: 'geri', ...v })).toThrow('locked');
+    expect(() => run(s, P('karen'), 'verdict.submit', { suspectId: 'geri', ...v })).toThrow('locked');
     s = act(s, ADMIN, 'reveal.trigger');
-    expect(playerView(s, 'raj', 0).score.total).toBe(50);
+    expect(playerView(s, 'karen', 0).score.total).toBe(50);
     expect(playerView(s, 'geri', 0).score.total).toBe(0);
   });
   it('pause freezes submissions and timers', () => {
@@ -196,13 +196,13 @@ describe('Games', () => {
     s = act(s, ADMIN, 'event.pause');
     expect(s.games.deadmans.endsAt).toBeNull();
     expect(s.games.deadmans.pausedRemainingMs).toBeGreaterThan(0);
-    expect(() => run(s, P('raj'), 'deadmans.solve', { password: 'nutcracker' })).toThrow('paused');
+    expect(() => run(s, P('karen'), 'deadmans.solve', { password: 'nutcracker' })).toThrow('paused');
     s = act(s, ADMIN, 'event.resume');
     expect(s.games.deadmans.endsAt).toBeGreaterThan(0);
   });
   it('players cannot change their own score', () => {
     const s = createSeedState();
-    expect(() => run(s, P('raj'), 'score.adjust', { playerId: 'raj', points: 1000 })).toThrow('Chief Investigator');
+    expect(() => run(s, P('karen'), 'score.adjust', { playerId: 'karen', points: 1000 })).toThrow('Chief Investigator');
   });
 });
 
@@ -215,38 +215,38 @@ describe('AR markers', () => {
   it('messages stay secret until scanned; points awarded once', () => {
     let s = createSeedState();
     const orn = s.ar.markers.find((m) => m.code === 'ORN1')!;
-    expect(JSON.stringify(playerView(s, 'raj', 0))).not.toContain(orn.message);
+    expect(JSON.stringify(playerView(s, 'karen', 0))).not.toContain(orn.message);
     expect(JSON.stringify(displayView(s, 0))).not.toContain(orn.message);
-    const r = run(s, P('raj'), 'ar.scan', { code: 'https://case1225.example/ar/orn1' });
+    const r = run(s, P('karen'), 'ar.scan', { code: 'https://case1225.example/ar/orn1' });
     expect(r.result).toMatchObject({ first: true, points: 10 });
     s = r.state;
-    expect(playerView(s, 'raj', 0).ar.markers.find((m) => m.id === orn.id)?.message).toBe(orn.message);
+    expect(playerView(s, 'karen', 0).ar.markers.find((m) => m.id === orn.id)?.message).toBe(orn.message);
     expect(JSON.stringify(playerView(s, 'geri', 0))).not.toContain(orn.message);
-    s = act(s, P('raj'), 'ar.scan', { code: 'ORN1' });
-    expect(playerView(s, 'raj', 0).score.total).toBe(10);
+    s = act(s, P('karen'), 'ar.scan', { code: 'ORN1' });
+    expect(playerView(s, 'karen', 0).score.total).toBe(10);
   });
   it('hunt bonus after every hidden ornament', () => {
     let s = createSeedState();
-    for (let i = 1; i <= 6; i++) s = act(s, P('raj'), 'ar.scan', { code: `ORN${i}` });
-    expect(playerView(s, 'raj', 0).score.total).toBe(60 + 30);
+    for (let i = 1; i <= 6; i++) s = act(s, P('karen'), 'ar.scan', { code: `ORN${i}` });
+    expect(playerView(s, 'karen', 0).score.total).toBe(60 + 30);
   });
   it('sleeping markers cannot be scanned and the finale is hidden until woken', () => {
     let s = createSeedState();
-    expect(() => run(s, P('raj'), 'ar.scan', { code: 'FINALE' })).toThrow('asleep');
-    expect(playerView(s, 'raj', 0).ar.markers.some((m) => m.kind === 'finale')).toBe(false);
-    expect(() => run(s, P('raj'), 'ar.toggle', { id: 'ar-finale', active: true })).toThrow();
+    expect(() => run(s, P('karen'), 'ar.scan', { code: 'FINALE' })).toThrow('asleep');
+    expect(playerView(s, 'karen', 0).ar.markers.some((m) => m.kind === 'finale')).toBe(false);
+    expect(() => run(s, P('karen'), 'ar.toggle', { id: 'ar-finale', active: true })).toThrow();
     s = act(s, ADMIN, 'ar.toggle', { id: 'ar-finale', active: true });
-    expect(run(s, P('raj'), 'ar.scan', { code: 'FINALE' }).result).toMatchObject({ kind: 'finale' });
+    expect(run(s, P('karen'), 'ar.scan', { code: 'FINALE' }).result).toMatchObject({ kind: 'finale' });
   });
   it('closed Discover still allows the practice marker', () => {
     let s = act(createSeedState(), ADMIN, 'ar.config', { enabled: false });
-    expect(() => run(s, P('raj'), 'ar.scan', { code: 'ORN1' })).toThrow();
-    expect(run(s, P('raj'), 'ar.scan', { code: 'PRACTICE' }).result).toMatchObject({ kind: 'practice' });
+    expect(() => run(s, P('karen'), 'ar.scan', { code: 'ORN1' })).toThrow();
+    expect(run(s, P('karen'), 'ar.scan', { code: 'PRACTICE' }).result).toMatchObject({ kind: 'practice' });
   });
   it('verdict needs only a suspect', () => {
     let s = act(createSeedState(), ADMIN, 'game.start', { key: 'verdict' });
-    s = act(s, P('raj'), 'verdict.submit', { suspectId: 'julie' });
-    expect(s.games.verdict.submissions.raj.suspectId).toBe('julie');
+    s = act(s, P('karen'), 'verdict.submit', { suspectId: 'julie' });
+    expect(s.games.verdict.submissions.karen.suspectId).toBe('julie');
   });
 });
 
@@ -262,22 +262,22 @@ describe('PIN login (fixed PINs)', () => {
   });
   it('right PIN logs in, wrong PIN does not, 5 wrong locks the name', () => {
     let s = createSeedState();
-    expect(attemptLogin(s, 'raj', '3450', 0)).toMatchObject({ ok: true, role: 'player', id: 'raj' });
+    expect(attemptLogin(s, 'karen', '4198', 0)).toMatchObject({ ok: true, role: 'player', id: 'karen' });
     expect(attemptLogin(s, 'daksh', '2701', 0)).toMatchObject({ ok: true, role: 'admin' });
-    for (let i = 0; i < 5; i++) s = attemptLogin(s, 'raj', '0000', 1000).state;
-    expect(attemptLogin(s, 'raj', '3450', 2000)).toMatchObject({ ok: false });
-    expect(attemptLogin(s, 'raj', '3450', 70_000)).toMatchObject({ ok: true });
+    for (let i = 0; i < 5; i++) s = attemptLogin(s, 'karen', '0000', 1000).state;
+    expect(attemptLogin(s, 'karen', '4198', 2000)).toMatchObject({ ok: false });
+    expect(attemptLogin(s, 'karen', '4198', 70_000)).toMatchObject({ ok: true });
   });
   it('PINs cannot be changed by anyone, and are re-applied over any edited data', () => {
     const s = createSeedState();
-    for (const type of ['auth.setPin', 'auth.setAll', 'auth.randomizePlayers']) expect(() => run(s, ADMIN, type, { id: 'raj', pin: '1111' })).toThrow('Unknown action');
+    for (const type of ['auth.setPin', 'auth.setAll', 'auth.randomizePlayers']) expect(() => run(s, ADMIN, type, { id: 'karen', pin: '1111' })).toThrow('Unknown action');
     const tampered = createSeedState();
     tampered.auth.pins.raj = '1111';
-    expect(applyFixedPins(tampered).auth.pins.raj).toBe('3450');
+    expect(applyFixedPins(tampered).auth.pins.karen).toBe('4198');
   });
   it('PINs never reach players or the TV', () => {
     const s = createSeedState();
-    expect(JSON.stringify(playerView(s, 'raj', 0))).not.toContain('"pins"');
+    expect(JSON.stringify(playerView(s, 'karen', 0))).not.toContain('"pins"');
     expect(JSON.stringify(displayView(s, 0))).not.toContain('"pins"');
   });
 });

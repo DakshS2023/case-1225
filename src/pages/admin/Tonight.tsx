@@ -31,7 +31,7 @@ export default function Tonight() {
 
   return (
     <div className="space-y-5">
-      <PageHeader kicker={`${online}/12 guests online`} title="Tonight" right={s.event.status === 'standby' ? <AsyncButton icon={<Play className="h-4 w-4" />} onRun={() => act('event.start', {}, { success: 'Here we go!' })}>Start the evening</AsyncButton> : <Badge tone={s.event.status === 'paused' ? 'amber' : 'crit'} dot={s.event.status === 'live'}>{s.event.status === 'paused' ? 'Paused' : 'Live'}</Badge>} />
+      <PageHeader kicker={`${online}/${s.players.length} guests online`} title="Tonight" right={s.event.status === 'standby' ? <AsyncButton icon={<Play className="h-4 w-4" />} onRun={() => act('event.start', {}, { success: 'Here we go!' })}>Start the evening</AsyncButton> : <Badge tone={s.event.status === 'paused' ? 'amber' : 'crit'} dot={s.event.status === 'live'}>{s.event.status === 'paused' ? 'Paused' : 'Live'}</Badge>} />
 
       {pendingSab > 0 && (
         <Card onClick={() => nav('/admin/mole')} className="flex items-center gap-3 border-crit/50 p-3.5">

@@ -139,7 +139,7 @@ function Taboo() {
   return (
     <>
       <Card className="grid gap-3 p-4 md:grid-cols-2">
-        <PlayerPick label="Describer (only their phone shows the card)" value={g.describerId} onChange={(id) => act('p.taboo.describer', { playerId: id || null }, { success: 'Describer set' })} />
+        <PlayerPick label="Describer (shown on the TV — phones down, nothing on their phone)" value={g.describerId} onChange={(id) => act('p.taboo.describer', { playerId: id || null }, { success: 'Describer set' })} />
         <TargetField k="taboo" value={g.target} label="Words the group needs to win" />
       </Card>
       <Card className="p-5">

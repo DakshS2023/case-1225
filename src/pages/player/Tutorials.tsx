@@ -25,7 +25,7 @@ export function setOnboarded(pid: string, v: boolean) {
 const SLIDES: { icon: ReactNode; title: string; text: string }[] = [
   { icon: <Ornament className="h-14 w-14" />, title: 'There’s a Grinch among us', text: 'Tonight everyone plays five games together. Win them as a group — but one of you is secretly the Grinch, trying to make the group lose. Vote for them at the end: 7 or more correct votes and the Grinch is caught.' },
   { icon: <Users className="h-10 w-10" />, title: 'Group vs Grinch', text: 'Every game the group wins gives +10 Group points. Every game the group loses gives the Grinch +10. Great teamwork can earn bonus Group points.' },
-  { icon: <Gamepad2 className="h-10 w-10" />, title: 'The games are real', text: 'Silent Santa, 1–25, Taboo, The Memory Test and Face Down. Your phone shows the rules and, sometimes, a phrase or a card just for you — so keep your screen to yourself.' },
+  { icon: <Gamepad2 className="h-10 w-10" />, title: 'The games are real', text: 'Silent Santa, 1–25, Taboo, The Memory Test and Face Down. Your phone shows the rules and, sometimes, a phrase just for you — so keep your screen to yourself.' },
   { icon: <Trophy className="h-10 w-10" />, title: 'Watch everyone', text: 'Someone keeps getting it “wrong”? Someone saying odd things? Make a mental note. You’ll need it for the final vote.' },
   { icon: <Vote className="h-10 w-10" />, title: 'Four buttons, that’s all', text: 'Home · Game · Score · Vote. That’s everything you need tonight.' },
 ];
